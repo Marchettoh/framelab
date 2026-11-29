@@ -2,9 +2,9 @@ Screenshot delle pagine pubbliche dei prodotti Frame Lab, usati nella vetrina in
 Sostituire con screenshot ufficiali quando disponibili o quando cambiano i siti.
 
 ## Pagina intera da computer (vetrina, finestra del browser)
-`nexogo-desk-1280.jpg` (1280×4200) e `gestora-desk-1280.jpg` (1280×3507): pagina iniziale catturata
+`nexogo-desk-1280.jpg` (1280×6085) e `gestora-desk-1280.jpg` (1274×3909): pagina iniziale catturata il 29/11/2026
 per intero con viewport 1280 px larghezza, dall'inizio fino alla sezione prezzi. Versioni `-desk-640.jpg`
-ridimensionate a metà per gli schermi piccoli. JPEG. Banner cookie chiusi con il rifiuto dei facoltativi.
+catturate a densità 0,5 per gli schermi piccoli. JPEG qualità 78. Banner cookie chiusi con il rifiuto dei facoltativi.
 Cashflow non è incluso: il dominio cashflow.framelabweb.it non risultava raggiungibile; la vetrina
 mostra l'icona e la scritta "Anteprima dell'interfaccia in arrivo".
 
