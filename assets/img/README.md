@@ -9,8 +9,10 @@ Cashflow non è incluso: il dominio cashflow.framelabweb.it non risultava raggiu
 mostra l'icona e la scritta "Anteprima dell'interfaccia in arrivo".
 
 ## Versioni mobile (vetrina, telefono)
-`nexogo-mobile.jpg`, `gestora-mobile.jpg`, `turbomastin-mobile.jpg`: 540×1080, catturate il 27/11/2026
-con viewport 360×720 a densità 1,5 dalle pagine pubbliche dei siti, JPEG qualità 78.
+`nexogo-mobile.jpg`, `gestora-mobile.jpg`: 585×1170, catturate il 29/11/2026 con viewport 390×780
+a densità 1,5 dalle pagine pubbliche dei siti, JPEG qualità 80. A 360 px l'header di Nexogo usciva
+dallo schermo, per questo si usa 390 px.
+`turbomastin-mobile.jpg`: 540×1080, catturata il 27/11/2026 con viewport 360×720, JPEG qualità 78.
 `turbomastin-mobile.jpg` al momento non è usato in nessuna pagina.
 
 ## Rimossi
