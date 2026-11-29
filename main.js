@@ -16,7 +16,11 @@
   ready(function () {
     initHeader();
     initMenu();
+    prepareMotion();
     initReveal();
+    initHeroMotion();
+    initShowcase();
+    initQuote();
     initActiveNav();
     initCarousel();
     initForm();
@@ -25,13 +29,204 @@
     for (var i = 0; i < y.length; i++) y[i].textContent = String(new Date().getFullYear());
   });
 
-  // Header: sfondo pieno dopo il primo scroll
+  // Header: sfondo pieno dopo il primo scroll, barra di avanzamento,
+  // si nasconde scendendo e ricompare risalendo (mai con il focus dentro o il menu aperto)
   function initHeader() {
     var header = document.getElementById('header');
     if (!header) return;
-    var onScroll = function () { header.classList.toggle('is-solid', window.scrollY > 24); };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
+    var bar = document.createElement('span');
+    bar.className = 'scroll-progress';
+    bar.setAttribute('aria-hidden', 'true');
+    header.appendChild(bar);
+    var lastY = window.scrollY;
+    var raf = 0;
+    function update() {
+      raf = 0;
+      var y = window.scrollY;
+      var max = document.documentElement.scrollHeight - window.innerHeight;
+      header.classList.toggle('is-solid', y > 24);
+      bar.style.setProperty('--sp', max > 0 ? Math.min(1, y / max).toFixed(4) : 0);
+      if (!reduceMotion) {
+        var busy = header.contains(document.activeElement) || document.body.classList.contains('menu-open');
+        if (busy || y < 240 || y < lastY - 4) header.classList.remove('is-hidden');
+        else if (y > lastY + 4) header.classList.add('is-hidden');
+      }
+      if (Math.abs(y - lastY) > 4) lastY = y;
+    }
+    window.addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(update); }, { passive: true });
+    header.addEventListener('focusin', function () { header.classList.remove('is-hidden'); });
+    update();
+  }
+
+  // Prepara gli elementi animati prima che parta l'osservatore dei reveal
+  function prepareMotion() {
+    if (reduceMotion) return;
+    // Titoli: ogni parola in un contenitore che la nasconde, poi sale
+    var titles = document.querySelectorAll('.hero-title, .product-title, .section-title, .cta-band h2, .notfound h1');
+    for (var i = 0; i < titles.length; i++) splitWords(titles[i]);
+    // Sequenza d'ingresso degli elementi della hero
+    var seqs = document.querySelectorAll('.hero-content, .product-hero-grid > div:first-child');
+    for (var s = 0; s < seqs.length; s++) {
+      seqs[s].classList.add('hero-seq');
+      var kids = seqs[s].children;
+      for (var k = 0; k < kids.length; k++) kids[k].style.setProperty('--si', k);
+    }
+    // Schede del carosello: entrano da destra a cascata
+    var cards = document.querySelectorAll('.carousel-track > li');
+    for (var c = 0; c < cards.length; c++) cards[c].setAttribute('data-reveal', '');
+  }
+
+  function splitWords(el) {
+    var n = 0;
+    (function walk(node) {
+      var children = Array.prototype.slice.call(node.childNodes);
+      children.forEach(function (child) {
+        if (child.nodeType === 3) {
+          var parts = child.textContent.split(/(\s+)/);
+          var frag = document.createDocumentFragment();
+          parts.forEach(function (part) {
+            if (!part) return;
+            if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
+            var w = document.createElement('span');
+            w.className = 'w';
+            var inner = document.createElement('span');
+            inner.className = 'w-in';
+            inner.textContent = part;
+            inner.style.setProperty('--wi', Math.min(n++, 14));
+            w.appendChild(inner);
+            frag.appendChild(w);
+          });
+          node.replaceChild(frag, child);
+        } else if (child.nodeType === 1 && child.tagName !== 'BR') {
+          walk(child);
+        }
+      });
+    })(el);
+    el.classList.add('words');
+    if (!el.hasAttribute('data-reveal')) el.setAttribute('data-reveal', '');
+  }
+
+  // Hero: parallasse del marchio con lo scroll e, col mouse, verso il puntatore
+  function initHeroMotion() {
+    if (reduceMotion) return;
+    var hero = document.querySelector('.hero');
+    if (!hero) return;
+    var raf = 0;
+    function onScroll() {
+      raf = 0;
+      var y = window.scrollY;
+      if (y > hero.offsetHeight * 1.2) return;
+      hero.style.setProperty('--hy', y.toFixed(1));
+    }
+    window.addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(onScroll); }, { passive: true });
+    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      hero.addEventListener('pointermove', function (e) {
+        var r = hero.getBoundingClientRect();
+        hero.style.setProperty('--mx', ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
+        hero.style.setProperty('--my', ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
+      });
+      hero.addEventListener('pointerleave', function () {
+        hero.style.setProperty('--mx', 0);
+        hero.style.setProperty('--my', 0);
+      });
+    }
+  }
+
+  // Vetrina prodotto: la pagina scorre dentro il browser mentre scorri la hero,
+  // con un breve "assaggio" iniziale; inclinazione 3D che segue il mouse.
+  // Senza JS o con movimento ridotto la schermata resta scorribile a mano.
+  function initShowcase() {
+    var figs = document.querySelectorAll('[data-showcase]');
+    if (!figs.length || reduceMotion) return;
+    var fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    Array.prototype.forEach.call(figs, function (fig) {
+      var stage = fig.querySelector('.showcase-stage');
+      var screen = fig.querySelector('.showcase-screen');
+      var img = fig.querySelector('.showcase-page');
+
+      if (fine && stage) {
+        fig.addEventListener('pointermove', function (e) {
+          var r = fig.getBoundingClientRect();
+          var x = (e.clientX - r.left) / r.width - 0.5;
+          var y = (e.clientY - r.top) / r.height - 0.5;
+          stage.style.setProperty('--ry', (-8 + x * 10).toFixed(2) + 'deg');
+          stage.style.setProperty('--rx', (3 - y * 7).toFixed(2) + 'deg');
+        });
+        fig.addEventListener('pointerleave', function () {
+          stage.style.removeProperty('--ry');
+          stage.style.removeProperty('--rx');
+        });
+      }
+
+      if (!img || !screen) return;
+      fig.classList.add('js-pan');
+      screen.removeAttribute('tabindex');
+      screen.removeAttribute('role');
+      screen.removeAttribute('aria-label');
+
+      var travel = 0, current = 0, target = 0, teaser = null, scrolled = false, raf = 0;
+      function measure() { travel = Math.max(0, img.offsetHeight - screen.clientHeight); fromScroll(); }
+      function fromScroll() {
+        if (teaser !== null) return;
+        var r = fig.getBoundingClientRect();
+        var end = r.bottom + window.scrollY - window.innerHeight * 0.15;
+        var p = Math.min(1, Math.max(0, window.scrollY / Math.max(1, end)));
+        target = p * travel;
+        loop();
+      }
+      function loop() {
+        if (raf) return;
+        raf = requestAnimationFrame(function step() {
+          current += (target - current) * 0.1;
+          if (Math.abs(target - current) < 0.5) current = target;
+          img.style.setProperty('--pan', current.toFixed(1));
+          raf = current === target ? 0 : requestAnimationFrame(step);
+        });
+      }
+      window.addEventListener('scroll', function () {
+        scrolled = true;
+        if (teaser !== null) { clearTimeout(teaser); teaser = null; }
+        fromScroll();
+      }, { passive: true });
+      window.addEventListener('resize', measure);
+      if (img.complete) measure(); else img.addEventListener('load', measure);
+
+      // Assaggio: se nessuno scorre, la pagina scende un poco e risale
+      setTimeout(function () {
+        if (scrolled || !travel) return;
+        teaser = setTimeout(function () { teaser = null; fromScroll(); }, 1600);
+        target = Math.min(travel, screen.clientHeight * 0.9);
+        loop();
+      }, 1500);
+    });
+  }
+
+  // Citazione dello studio: le parole si accendono mentre attraversa lo schermo
+  function initQuote() {
+    var q = document.querySelector('.studio-quote');
+    if (!q || reduceMotion) return;
+    var words = q.textContent.trim().split(/\s+/);
+    q.textContent = '';
+    var spans = words.map(function (w, i) {
+      var s = document.createElement('span');
+      s.className = 'qw';
+      s.textContent = w;
+      q.appendChild(s);
+      if (i < words.length - 1) q.appendChild(document.createTextNode(' '));
+      return s;
+    });
+    q.classList.add('quote-lit');
+    var raf = 0;
+    function update() {
+      raf = 0;
+      var r = q.getBoundingClientRect();
+      var vh = window.innerHeight;
+      var p = (vh * 0.9 - r.top) / (vh * 0.5);
+      var lit = Math.round(Math.min(1, Math.max(0, p)) * spans.length);
+      for (var i = 0; i < spans.length; i++) spans[i].classList.toggle('lit', i < lit);
+    }
+    window.addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(update); }, { passive: true });
+    update();
   }
 
   // Menu mobile: Esc per chiudere, focus gestito, resto della pagina inerte
@@ -172,6 +367,34 @@
     }, { passive: true });
     window.addEventListener('resize', update);
     update();
+
+    // Trascinamento col mouse (touch e trackpad usano già lo scroll nativo)
+    var dragX = 0, dragLeft = 0, moved = 0, dragging = false;
+    track.addEventListener('pointerdown', function (e) {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      dragging = true; moved = 0;
+      dragX = e.clientX; dragLeft = track.scrollLeft;
+    });
+    window.addEventListener('pointermove', function (e) {
+      if (!dragging) return;
+      var dx = e.clientX - dragX;
+      if (!moved && Math.abs(dx) < 6) return;
+      if (!moved) track.classList.add('is-dragging');
+      moved = Math.abs(dx);
+      track.scrollLeft = dragLeft - dx;
+    });
+    window.addEventListener('pointerup', function () {
+      if (!dragging) return;
+      dragging = false;
+      if (!moved) return;
+      // Riaggancio dolce alla scheda più vicina
+      var s = step();
+      var to = Math.round(track.scrollLeft / s) * s;
+      track.classList.remove('is-dragging');
+      track.scrollTo({ left: to, behavior: reduceMotion ? 'auto' : 'smooth' });
+    });
+    track.addEventListener('click', function (e) { if (moved > 6) { e.preventDefault(); e.stopPropagation(); moved = 0; } }, true);
+    track.addEventListener('dragstart', function (e) { e.preventDefault(); });
   }
 
   // Form contatti: validazione con messaggi chiari, stato di invio, conferma dopo il ritorno da FormSubmit
