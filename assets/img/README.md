@@ -1,8 +1,18 @@
-Screenshot delle pagine pubbliche dei prodotti/lavori Frame Lab, catturati il 27/11/2026 a 1280×800 e ridimensionati (960 e 480 px, JPEG q80).
-Cashflow non è incluso: il dominio cashflow.framelabweb.it non risultava raggiungibile (DNS inesistente).
-Sostituire con screenshot ufficiali quando disponibili.
+Screenshot delle pagine pubbliche dei prodotti Frame Lab, usati nella vetrina in cima alle pagine prodotto.
+Sostituire con screenshot ufficiali quando disponibili o quando cambiano i siti.
 
-## Versioni mobile (carosello della home)
+## Pagina intera da computer (vetrina, finestra del browser)
+`nexogo-desk-1280.jpg` (1280×4200) e `gestora-desk-1280.jpg` (1280×3507): pagina iniziale catturata
+per intero con viewport 1280 px larghezza, dall'inizio fino alla sezione prezzi. Versioni `-desk-640.jpg`
+ridimensionate a metà per gli schermi piccoli. JPEG. Banner cookie chiusi con il rifiuto dei facoltativi.
+Cashflow non è incluso: il dominio cashflow.framelabweb.it non risultava raggiungibile; la vetrina
+mostra l'icona e la scritta "Anteprima dell'interfaccia in arrivo".
+
+## Versioni mobile (vetrina, telefono)
 `nexogo-mobile.jpg`, `gestora-mobile.jpg`, `turbomastin-mobile.jpg`: 540×1080, catturate il 27/11/2026
-con viewport 360×720 a densità 1,5 dalle pagine pubbliche dei siti, JPEG qualità 78. Banner cookie
-chiusi con il rifiuto dei facoltativi. Da sostituire se cambiano i siti.
+con viewport 360×720 a densità 1,5 dalle pagine pubbliche dei siti, JPEG qualità 78.
+`turbomastin-mobile.jpg` al momento non è usato in nessuna pagina.
+
+## Rimossi
+Gli screenshot `*-960.jpg` e `*-480.jpg` (Nexogo, Gestora, TurboMastin) sono stati tolti perché nessuna
+pagina li usava più dopo il passaggio alla vetrina con pagina intera.
