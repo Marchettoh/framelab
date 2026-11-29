@@ -24,6 +24,10 @@
     initActiveNav();
     initCarousel();
     initForm();
+    initSpotlight();
+    initTimeline();
+    initCounters();
+    initToTop();
     initNotice();
     var y = document.querySelectorAll('[data-year]');
     for (var i = 0; i < y.length; i++) y[i].textContent = String(new Date().getFullYear());
@@ -62,7 +66,7 @@
   function prepareMotion() {
     if (reduceMotion) return;
     // Titoli: ogni parola in un contenitore che la nasconde, poi sale
-    var titles = document.querySelectorAll('.hero-title, .product-title, .section-title, .cta-band h2, .notfound h1');
+    var titles = document.querySelectorAll('.hero-title, .product-title, .section-title, .contact-title, .policy-hero h1, .cta-band h2, .notfound h1');
     for (var i = 0; i < titles.length; i++) splitWords(titles[i]);
     // Sequenza d'ingresso degli elementi della hero
     var seqs = document.querySelectorAll('.hero-content, .product-hero-grid > div:first-child');
@@ -235,7 +239,7 @@
     var menu = document.getElementById('mobileMenu');
     if (!toggle || !menu) return;
     var label = toggle.querySelector('.sr-only');
-    var others = [document.getElementById('main'), document.querySelector('.site-footer')].filter(Boolean);
+    function others() { return [document.getElementById('main'), document.querySelector('.site-footer'), document.querySelector('.wa-fab'), document.querySelector('.to-top'), document.querySelector('.notice-bar')].filter(Boolean); }
     var items = menu.querySelectorAll('.mobile-menu-list li');
     for (var i = 0; i < items.length; i++) items[i].style.setProperty('--i', i);
 
@@ -247,7 +251,7 @@
       menu.classList.toggle('is-open', open);
       menu.inert = !open;
       document.body.classList.toggle('menu-open', open);
-      others.forEach(function (el) { el.inert = open; });
+      others().forEach(function (el) { el.inert = open; });
       if (open) {
         var first = menu.querySelector('a');
         if (first) first.focus({ preventScroll: true });
@@ -467,23 +471,136 @@
     });
   }
 
-  // Banner informativo: solo cookie/storage tecnici, nessun consenso da raccogliere
+  // Card con luce che segue il puntatore (solo mouse/trackpad)
+  function initSpotlight() {
+    if (reduceMotion || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    var cards = document.querySelectorAll('.spot');
+    Array.prototype.forEach.call(cards, function (card) {
+      card.addEventListener('pointermove', function (e) {
+        var r = card.getBoundingClientRect();
+        card.style.setProperty('--mx', (e.clientX - r.left).toFixed(0) + 'px');
+        card.style.setProperty('--my', (e.clientY - r.top).toFixed(0) + 'px');
+      });
+    });
+  }
+
+  // Metodo: la linea si riempie scorrendo e i passaggi si accendono.
+  // Senza JS la linea resta piena e i passaggi accesi.
+  function initTimeline() {
+    var tl = document.getElementById('timeline');
+    if (!tl) return;
+    var steps = tl.querySelectorAll('.tl-step');
+    if (reduceMotion) {
+      tl.style.setProperty('--p', 1);
+      for (var s = 0; s < steps.length; s++) steps[s].classList.add('lit');
+      return;
+    }
+    tl.classList.add('tl-live');
+    var raf = 0;
+    function update() {
+      raf = 0;
+      var r = tl.getBoundingClientRect();
+      var vh = window.innerHeight;
+      var p = Math.min(1, Math.max(0, (vh * 0.8 - r.top) / (r.height + vh * 0.25)));
+      tl.style.setProperty('--p', p.toFixed(3));
+      for (var i = 0; i < steps.length; i++) {
+        steps[i].classList.toggle('lit', p >= (i / steps.length) + 0.02 || p >= 0.999);
+      }
+    }
+    window.addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(update); }, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+  }
+
+  // Numeri che contano fino al valore reale scritto nell'HTML
+  function initCounters() {
+    var els = document.querySelectorAll('[data-count]');
+    if (!els.length || reduceMotion || !('IntersectionObserver' in window)) return;
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        io.unobserve(entry.target);
+        var el = entry.target;
+        var to = parseInt(el.getAttribute('data-count'), 10) || 0;
+        var t0 = performance.now();
+        var dur = 1200;
+        el.textContent = '0';
+        (function tick(now) {
+          var k = Math.min(1, (now - t0) / dur);
+          el.textContent = String(Math.round(to * (1 - Math.pow(1 - k, 3))));
+          if (k < 1) requestAnimationFrame(tick);
+        })(t0);
+      });
+    }, { threshold: 0.6 });
+    for (var i = 0; i < els.length; i++) io.observe(els[i]);
+  }
+
+  // Pulsante "torna su"
+  function initToTop() {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'to-top';
+    btn.setAttribute('aria-label', 'Torna su');
+    btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    document.body.appendChild(btn);
+    var raf = 0;
+    function update() { raf = 0; btn.classList.toggle('is-on', window.scrollY > window.innerHeight * 0.9); }
+    window.addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(update); }, { passive: true });
+    btn.addEventListener('click', function () {
+      window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+      var target = document.getElementById('main');
+      if (target) target.focus({ preventScroll: true });
+    });
+    update();
+  }
+
+  // Banner informativo: solo cookie/storage tecnici, nessun consenso da raccogliere.
+  // Si può riaprire dal footer ("Preferenze cookie").
   function initNotice() {
     var KEY = 'fl_notice_seen';
+    var policyLink = document.querySelector('.site-footer a[href$="cookie-policy.html"]');
+    var href = policyLink ? policyLink.getAttribute('href') : (/\/prodotti\//.test(location.pathname) ? '../' : '') + 'cookie-policy.html';
+    var bar = null;
+
+    function setOffset() {
+      root.style.setProperty('--notice-h', bar ? (bar.offsetHeight + 16) + 'px' : '0px');
+      document.body.classList.toggle('notice-open', !!bar);
+    }
+    function close() {
+      try { localStorage.setItem(KEY, '1'); } catch (e) { /* storage non disponibile */ }
+      if (!bar) return;
+      var b = bar;
+      bar = null;
+      setOffset();
+      if (reduceMotion) { b.remove(); return; }
+      b.classList.add('is-leaving');
+      setTimeout(function () { b.remove(); }, 260);
+    }
+    function open(focus) {
+      if (bar) { if (focus) bar.querySelector('button').focus(); return; }
+      bar = document.createElement('div');
+      bar.className = 'notice-bar on-dark';
+      bar.setAttribute('role', 'region');
+      bar.setAttribute('aria-label', 'Informativa cookie');
+      bar.innerHTML = '<p class="notice-title"><span class="notice-dot" aria-hidden="true"></span>Solo cookie tecnici</p>' +
+        '<p>Questo sito usa solo strumenti tecnici necessari al funzionamento: nessun tracciamento e nessuna profilazione. <a href="' + href + '">Cookie policy</a></p>' +
+        '<button type="button" class="btn btn-sm">Ho capito</button>';
+      document.body.appendChild(bar);
+      bar.querySelector('button').addEventListener('click', close);
+      setOffset();
+      if (focus) bar.querySelector('button').focus();
+    }
+
+    var openers = document.querySelectorAll('[data-cookie-open]');
+    for (var i = 0; i < openers.length; i++) {
+      openers[i].hidden = false;
+      openers[i].addEventListener('click', function () { open(true); });
+    }
+    window.addEventListener('resize', function () { if (bar) setOffset(); });
+
     try {
       if (localStorage.getItem(KEY) || localStorage.getItem('fl_cookie_consent')) return;
     } catch (e) { return; }
-    var base = /\/prodotti\//.test(location.pathname) ? '../' : '';
-    var bar = document.createElement('div');
-    bar.className = 'notice-bar on-dark';
-    bar.setAttribute('role', 'region');
-    bar.setAttribute('aria-label', 'Informativa cookie');
-    bar.innerHTML = '<p>Questo sito usa solo strumenti tecnici necessari al funzionamento: nessun tracciamento e nessuna profilazione. <a href="' + base + 'cookie-policy.html">Cookie policy</a></p>' +
-      '<button type="button" class="btn btn-sm">Ok</button>';
-    document.body.appendChild(bar);
-    bar.querySelector('button').addEventListener('click', function () {
-      try { localStorage.setItem(KEY, '1'); } catch (e) { /* storage non disponibile */ }
-      bar.remove();
-    });
+    open(false);
   }
 })();
