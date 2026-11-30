@@ -10,7 +10,7 @@ mostra l'icona e la scritta "Anteprima dell'interfaccia in arrivo".
 
 Bloom, Agendly e Kairo (catture del 30/11/2026, viewport 1280 px, movimento ridotto, banner cookie chiusi):
 - `bloom-desk-1280.jpg` (1265×6400) da bloom.framelabweb.it, dalla home ai prezzi.
-- `kairo-desk-1280.jpg` (1265×6200) dalla demo kairo-demo-five.vercel.app (ristorante fittizio, dati di esempio).
+- `kairo-desk-1280.jpg` (1265×6200) dalla demo kairo.framelabweb.it (ristorante fittizio, dati di esempio).
 - `agendly-desk-1280.jpg` (1280×6000) dai file locali del sito vetrina (`Agendly/sito-vetrina`), perché il sito
   vetrina non è ancora online: agendly.framelabweb.it oggi apre la web app. Rifare la cattura quando sarà pubblicato.
 Versioni `-desk-640.jpg` ridotte a metà. Icone `bloom-icon.png`, `agendly-icon.png`, `kairo-icon.png` (180×180)
