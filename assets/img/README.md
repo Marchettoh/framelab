@@ -8,10 +8,19 @@ catturate a densità 0,5 per gli schermi piccoli. JPEG qualità 78. Banner cooki
 Cashflow non è incluso: il dominio cashflow.framelabweb.it non risultava raggiungibile; la vetrina
 mostra l'icona e la scritta "Anteprima dell'interfaccia in arrivo".
 
+Bloom, Agendly e Kairo (catture del 30/11/2026, viewport 1280 px, movimento ridotto, banner cookie chiusi):
+- `bloom-desk-1280.jpg` (1265×6400) da bloom.framelabweb.it, dalla home ai prezzi.
+- `kairo-desk-1280.jpg` (1265×6200) dalla demo kairo.framelabweb.it (ristorante fittizio, dati di esempio).
+- `agendly-desk-1280.jpg` (1280×6000) dai file locali del sito vetrina (`Agendly/sito-vetrina`), perché il sito
+  vetrina non è ancora online: agendly.framelabweb.it oggi apre la web app. Rifare la cattura quando sarà pubblicato.
+Versioni `-desk-640.jpg` ridotte a metà. Icone `bloom-icon.png`, `agendly-icon.png`, `kairo-icon.png` (180×180)
+ricavate dalle favicon ufficiali dei tre progetti.
+
 ## Versioni mobile (vetrina, telefono)
 `nexogo-mobile.jpg`, `gestora-mobile.jpg`: 585×1170, catturate il 29/11/2026 con viewport 390×780
 a densità 1,5 dalle pagine pubbliche dei siti, JPEG qualità 80. A 360 px l'header di Nexogo usciva
 dallo schermo, per questo si usa 390 px.
+`bloom-mobile.jpg`, `agendly-mobile.jpg`, `kairo-mobile.jpg`: 585×1170, 30/11/2026, stesse impostazioni (390×780 a densità 1,5).
 `turbomastin-mobile.jpg`: 540×1080, catturata il 27/11/2026 con viewport 360×720, JPEG qualità 78.
 `turbomastin-mobile.jpg` al momento non è usato in nessuna pagina.
 
