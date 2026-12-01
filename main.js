@@ -704,23 +704,26 @@
       var monthly = parseInt(cr.value, 10);
       var care = monthly * MONTHS;
       var total = site + care;
-      out.site.textContent = euro(base) + ' €';
+      out.site.textContent = (pk.hasAttribute('data-from') ? 'da ' : '') + euro(base) + ' €';
       out.extra.textContent = extra ? euro(extra) + ' €' : '0 €';
       out.care.textContent = euro(care) + ' €';
       out.total.textContent = euro(total);
+      var from = pk.hasAttribute('data-from');
+      var lbl = document.getElementById('calcTotalLabel');
+      if (lbl) lbl.textContent = from ? 'Totale primo anno, a partire da' : 'Totale primo anno';
       out.month.textContent = 'Poi ' + monthly + ' €/mese di manutenzione ' + cr.getAttribute('data-name') + '.';
       if (animate && !reduceMotion) {
         out.total.classList.remove('is-swap');
         void out.total.offsetWidth;
         out.total.classList.add('is-swap');
       }
-      var parts = ['pacchetto ' + pk.getAttribute('data-name') + ' (' + euro(base) + ' €)'];
+      var parts = ['pacchetto ' + pk.getAttribute('data-name') + ' (' + (pk.hasAttribute('data-from') ? 'da ' : '') + euro(base) + ' €)'];
       if (pages) parts.push(pages + (pages === 1 ? ' pagina in più' : ' pagine in più'));
       if (langs) parts.push(langs + (langs === 1 ? ' lingua aggiuntiva' : ' lingue aggiuntive'));
       if (copy) parts.push('testi scritti da voi per ' + copy + (copy === 1 ? ' pagina' : ' pagine'));
       parts.push('manutenzione ' + cr.getAttribute('data-name') + ' (' + monthly + ' €/mese)');
       var msg = 'Ciao Frame Lab, vorrei un preventivo per un sito: ' + parts.join(', ') +
-        '. Stima dal vostro calcolatore: ' + euro(total) + ' € + IVA il primo anno.';
+        '. Stima dal vostro calcolatore: ' + (pk.hasAttribute('data-from') ? 'da ' : '') + euro(total) + ' € + IVA il primo anno.';
       out.wa.href = 'https://wa.me/393755206422?text=' + encodeURIComponent(msg);
       out.mail.href = 'mailto:info@framelabweb.it?subject=' + encodeURIComponent('Preventivo sito web') + '&body=' + encodeURIComponent(msg);
     }
