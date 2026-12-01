@@ -29,6 +29,9 @@
     initCounters();
     initToTop();
     initNotice();
+    initPrices();
+    initBilling();
+    initCalculator();
     var y = document.querySelectorAll('[data-year]');
     for (var i = 0; i < y.length; i++) y[i].textContent = String(new Date().getFullYear());
   });
@@ -602,5 +605,139 @@
       if (localStorage.getItem(KEY) || localStorage.getItem('fl_cookie_consent')) return;
     } catch (e) { return; }
     open(false);
+  }
+
+  // ---------- Prezzi ----------
+  // Formato italiano: 1200 -> "1.200"
+  function euro(n) {
+    return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  }
+
+  // Le cifre dei pacchetti salgono fino al prezzo reale scritto nell'HTML
+  function initPrices() {
+    var els = document.querySelectorAll('[data-price]');
+    if (!els.length || reduceMotion || !('IntersectionObserver' in window)) return;
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        io.unobserve(entry.target);
+        var el = entry.target;
+        var to = parseInt(el.getAttribute('data-price'), 10) || 0;
+        var t0 = performance.now();
+        var dur = 1400;
+        (function tick(now) {
+          var k = Math.min(1, (now - t0) / dur);
+          el.textContent = euro(to * (1 - Math.pow(1 - k, 4)));
+          if (k < 1) requestAnimationFrame(tick);
+          else el.textContent = euro(to);
+        })(t0);
+      });
+    }, { threshold: 0.6 });
+    for (var i = 0; i < els.length; i++) io.observe(els[i]);
+  }
+
+  // Manutenzione: interruttore "al mese / all'anno" (senza JS resta il prezzo mensile)
+  function initBilling() {
+    var groups = document.querySelectorAll('[data-billing]');
+    Array.prototype.forEach.call(groups, function (g) {
+      var scope = g.closest('.pricing') || document;
+      var btns = g.querySelectorAll('button[data-mode]');
+      g.hidden = false;
+      g.setAttribute('data-mode', 'month');
+      Array.prototype.forEach.call(btns, function (b) {
+        b.addEventListener('click', function () {
+          var mode = b.getAttribute('data-mode');
+          if (g.getAttribute('data-mode') === mode) return;
+          g.setAttribute('data-mode', mode);
+          Array.prototype.forEach.call(btns, function (o) { o.setAttribute('aria-pressed', String(o === b)); });
+          var nums = scope.querySelectorAll('.care-num');
+          Array.prototype.forEach.call(nums, function (n) {
+            n.textContent = euro(parseInt(n.getAttribute('data-per-' + mode), 10) || 0);
+            var per = n.parentNode.querySelector('[data-per]');
+            if (per) per.textContent = mode === 'year' ? '/anno' : '/mese';
+            if (!reduceMotion) {
+              n.classList.remove('is-swap');
+              void n.offsetWidth;
+              n.classList.add('is-swap');
+            }
+          });
+        });
+      });
+    });
+  }
+
+  // Calcolatore della pagina prezzi: senza JS la sezione resta nascosta
+  function initCalculator() {
+    var form = document.getElementById('calcForm');
+    if (!form) return;
+    var section = form.closest('[data-calc]');
+    if (section) section.hidden = false;
+    var out = {
+      site: document.getElementById('calcSite'),
+      extra: document.getElementById('calcExtra'),
+      care: document.getElementById('calcCare'),
+      total: document.getElementById('calcTotal'),
+      month: document.getElementById('calcMonth'),
+      wa: document.getElementById('calcWa'),
+      mail: document.getElementById('calcMail')
+    };
+    var PAGE = 120, COPY = 60, LANG = 0.3, MONTHS = 12;
+
+    function num(name, max) {
+      var el = form.elements[name];
+      var v = parseInt(el.value, 10);
+      if (isNaN(v) || v < 0) v = 0;
+      if (v > max) v = max;
+      return v;
+    }
+    function checked(name) {
+      var el = form.querySelector('input[name="' + name + '"]:checked');
+      return el;
+    }
+    function update(animate) {
+      var pk = checked('pacchetto');
+      var cr = checked('manutenzione');
+      var base = parseInt(pk.value, 10);
+      var pages = num('pagine', 30), langs = num('lingue', 5), copy = num('testi', 40);
+      var extra = pages * PAGE + copy * COPY + Math.round(base * LANG * langs);
+      var site = base + extra;
+      var monthly = parseInt(cr.value, 10);
+      var care = monthly * MONTHS;
+      var total = site + care;
+      out.site.textContent = euro(base) + ' €';
+      out.extra.textContent = extra ? euro(extra) + ' €' : '0 €';
+      out.care.textContent = euro(care) + ' €';
+      out.total.textContent = euro(total);
+      out.month.textContent = 'Poi ' + monthly + ' €/mese di manutenzione ' + cr.getAttribute('data-name') + '.';
+      if (animate && !reduceMotion) {
+        out.total.classList.remove('is-swap');
+        void out.total.offsetWidth;
+        out.total.classList.add('is-swap');
+      }
+      var parts = ['pacchetto ' + pk.getAttribute('data-name') + ' (' + euro(base) + ' €)'];
+      if (pages) parts.push(pages + (pages === 1 ? ' pagina in più' : ' pagine in più'));
+      if (langs) parts.push(langs + (langs === 1 ? ' lingua aggiuntiva' : ' lingue aggiuntive'));
+      if (copy) parts.push('testi scritti da voi per ' + copy + (copy === 1 ? ' pagina' : ' pagine'));
+      parts.push('manutenzione ' + cr.getAttribute('data-name') + ' (' + monthly + ' €/mese)');
+      var msg = 'Ciao Frame Lab, vorrei un preventivo per un sito: ' + parts.join(', ') +
+        '. Stima dal vostro calcolatore: ' + euro(total) + ' € + IVA il primo anno.';
+      out.wa.href = 'https://wa.me/393755206422?text=' + encodeURIComponent(msg);
+      out.mail.href = 'mailto:info@framelabweb.it?subject=' + encodeURIComponent('Preventivo sito web') + '&body=' + encodeURIComponent(msg);
+    }
+
+    form.addEventListener('change', function () { update(true); });
+    form.addEventListener('input', function (e) { if (e.target.type === 'number') update(true); });
+    form.addEventListener('submit', function (e) { e.preventDefault(); });
+    var steps = form.querySelectorAll('[data-step]');
+    Array.prototype.forEach.call(steps, function (b) {
+      b.addEventListener('click', function () {
+        var input = document.getElementById(b.getAttribute('data-target'));
+        var max = parseInt(input.getAttribute('max'), 10);
+        var v = (parseInt(input.value, 10) || 0) + parseInt(b.getAttribute('data-step'), 10);
+        input.value = String(Math.max(0, Math.min(max, v)));
+        update(true);
+      });
+    });
+    update(false);
   }
 })();
