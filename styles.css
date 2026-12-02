@@ -1129,6 +1129,9 @@ h1, h2, h3 { font-weight: 800; letter-spacing: -0.03em; }
 }
 .hero-badges li::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--violet-light); }
 .hero-badges li:first-child::before { background: #34D399; }
+/* "Verona" apre l'area riservata (/admin/): stesso aspetto del badge, nessun indizio visivo */
+.badge-gate { color: inherit; text-decoration: none; }
+.badge-gate:focus-visible { outline-offset: 6px; }
 
 .hero-visual { position: relative; margin-bottom: 4.5rem; }
 .code-win {
