@@ -1,0 +1,131 @@
+/* =========================================================
+   FRAME LAB - landing di campagna (/inizia/)
+   Si appoggia a styles.css: qui solo neon, preventivo lampo,
+   servizi e prodotti. Animazioni solo transform/opacity.
+   ========================================================= */
+
+/* ---------- Header ridotto ---------- */
+.lp-header .header-inner { justify-content: space-between; }
+.lp-header-cta { gap: .5rem; }
+
+/* ---------- Hero con insegna al neon ---------- */
+.lp-hero { background: radial-gradient(70% 60% at 78% 42%, #24134f 0, var(--navy) 70%); }
+.lp-hero-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: center; }
+.lp-title { font-size: clamp(2.5rem, 6vw, 5rem); font-weight: 900; letter-spacing: -.035em; line-height: 1.02; }
+.lp-glow { color: var(--violet-light); text-shadow: 0 0 18px rgba(167, 139, 250, .9), 0 0 60px rgba(124, 58, 237, .8); }
+.lp-neon { position: relative; width: 100%; max-width: 560px; justify-self: center; aspect-ratio: 1040 / 900; }
+.lp-neon::after { content: ''; position: absolute; left: 5%; right: 5%; bottom: -8%; height: 18%; background: radial-gradient(closest-side, rgba(124, 58, 237, .45), transparent); }
+.neon-mark { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.neon-mark path { stroke-linejoin: round; }
+/* tubo: aloni larghi e tenui verso un'anima sottile e chiara (niente filtri) */
+.ta { stroke: #C4B5FD; }
+.tb { stroke: #7C3AED; }
+.n0 { stroke-width: 90; stroke-opacity: .035; }
+.n1 { stroke-width: 72; stroke-opacity: .05; }
+.n2 { stroke-width: 56; stroke-opacity: .07; }
+.n3 { stroke-width: 42; stroke-opacity: .1; }
+.n4 { stroke-width: 30; stroke-opacity: .16; }
+.n5 { stroke-width: 20; stroke-opacity: .3; }
+.n6 { stroke-width: 12; stroke-opacity: .6; }
+.ta.n7 { stroke: #F5F0FF; stroke-width: 6; }
+.tb.n7 { stroke: #EFE6FF; stroke-width: 6; }
+.lp-floor {
+  position: absolute; left: -20%; right: -20%; bottom: -8%; height: 42%;
+  background-image:
+    linear-gradient(rgba(167, 139, 250, .14) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(167, 139, 250, .14) 1px, transparent 1px);
+  background-size: 80px 60px;
+  transform: perspective(520px) rotateX(62deg);
+  transform-origin: bottom;
+  -webkit-mask-image: linear-gradient(transparent, #000);
+  mask-image: linear-gradient(transparent, #000);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .neon-a { animation: lp-flicker 7s infinite; }
+  .neon-b { animation: lp-flicker 7s 2.4s infinite; }
+  .js .lp-neon { animation: lp-on 1.4s var(--ease) both .3s; }
+  .lp-floor { animation: lp-floor 9s linear infinite; }
+}
+@keyframes lp-flicker { 0%, 91%, 100% { opacity: 1; } 92% { opacity: .35; } 93% { opacity: 1; } 95% { opacity: .6; } }
+@keyframes lp-on { 0% { opacity: 0; transform: scale(.94); } 30% { opacity: .5; } 34% { opacity: .1; } 60%, 100% { opacity: 1; transform: none; } }
+@keyframes lp-floor { to { transform: perspective(520px) rotateX(62deg) translateY(60px); } }
+
+/* ---------- Preventivo lampo ---------- */
+.lp-quick-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: start; }
+.qq-opts { display: grid; gap: .7rem; margin-top: 2rem; }
+.qq-in { position: absolute; opacity: 0; pointer-events: none; }
+.qq-opt {
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  min-height: 60px; padding: 1rem 1.2rem; border-radius: 16px; cursor: pointer;
+  background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .14);
+  transition: border-color .2s, background-color .2s;
+}
+.qq-opt b { color: var(--white); font-size: 1.05rem; }
+.qq-opt span { color: var(--mist-2); font-size: .9rem; text-align: right; }
+.qq-opt:hover { border-color: rgba(167, 139, 250, .6); }
+.qq-in:checked + .qq-opt { border-color: var(--violet-light); background: rgba(124, 58, 237, .22); }
+.qq-in:focus-visible + .qq-opt { outline: 2px solid var(--cyan); outline-offset: 3px; }
+.qq-foot { margin-top: 1.2rem; font-size: .9rem; color: var(--mist-2); }
+
+.qq-results { display: grid; gap: 1rem; position: sticky; top: calc(var(--header-h) + 1rem); }
+.qq-res {
+  border-radius: 24px; padding: clamp(1.5rem, 3vw, 2.2rem); color: #ECE6FF;
+  background: linear-gradient(160deg, #7C3AED, #3B1D8F);
+  box-shadow: 0 30px 80px -30px rgba(124, 58, 237, .9), inset 0 0 0 1px rgba(255, 255, 255, .12);
+}
+.qq-name { font-weight: 600; }
+.qq-price { font-size: clamp(2.8rem, 6vw, 4.5rem); font-weight: 900; letter-spacing: -.03em; line-height: 1; color: var(--white); margin: .5rem 0 .3rem; white-space: nowrap; }
+.qq-note { font-size: .95rem; }
+.qq-list { margin: 1.1rem 0 1.5rem; display: grid; gap: .45rem; }
+.qq-list li { padding-left: 1.2rem; position: relative; }
+.qq-list li::before { content: ''; position: absolute; left: 0; top: .62em; width: 8px; height: 8px; border-radius: 2px; background: var(--violet-light); transform: skewX(-10deg); }
+.qq-cta { width: 100%; --btn-bg: var(--white); --btn-fg: var(--navy); --btn-border: var(--white); }
+.qq-cta:hover { --btn-bg: #EDE9FE; --btn-border: #EDE9FE; }
+/* con :has mostriamo solo la scelta attiva; senza, restano visibili tutte */
+@supports selector(:has(*)) {
+  .qq-res { display: none; }
+  .lp-quick:has(#qq-start:checked) .qq-res--start,
+  .lp-quick:has(#qq-business:checked) .qq-res--business,
+  .lp-quick:has(#qq-pro:checked) .qq-res--pro,
+  .lp-quick:has(#qq-misura:checked) .qq-res--misura { display: block; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lp-quick:has(.qq-in:checked) .qq-res { animation: lp-pop .45s var(--ease); }
+}
+@keyframes lp-pop { from { opacity: .4; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
+
+/* ---------- Cosa facciamo ---------- */
+.lp-what-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 2.2rem; }
+.lp-what-card { position: relative; background: var(--white); border: 1px solid var(--line-light); border-radius: 20px; padding: 1.6rem; display: flex; flex-direction: column; gap: .6rem; }
+.lp-what-card h3 { font-size: 1.35rem; }
+.lp-what-card p { color: var(--ink-2); flex: 1; }
+.lp-what-card em { font-style: normal; font-weight: 700; color: var(--violet); }
+
+/* ---------- Prodotti ---------- */
+.lp-prod-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin-top: 2.2rem; }
+.lp-prod {
+  position: relative; display: flex; flex-direction: column; gap: .5rem; height: 100%;
+  padding: 1.5rem; border-radius: 20px; text-decoration: none;
+  background: var(--navy-2); border: 1px solid var(--line-dark);
+  transition: border-color .2s, transform .25s var(--ease);
+}
+.lp-prod:hover { border-color: var(--violet-light); transform: translateY(-3px); }
+.lp-prod b { color: var(--white); font-size: 1.4rem; letter-spacing: -.02em; }
+.lp-prod span { color: var(--mist); flex: 1; }
+.lp-prod em { font-style: normal; font-weight: 700; color: var(--violet-light); white-space: nowrap; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+  .lp-hero-grid, .lp-quick-grid { grid-template-columns: minmax(0, 1fr); }
+  .lp-neon { order: -1; max-width: 300px; }
+  .qq-results { position: static; }
+  .lp-what-grid { grid-template-columns: minmax(0, 1fr); }
+  .lp-prod-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .lp-hero .hero-actions .btn { width: 100%; }
+  .lp-prod-grid { grid-template-columns: minmax(0, 1fr); }
+  .lp-neon { max-width: 230px; }
+}
+.lp-nw { white-space: nowrap; }

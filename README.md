@@ -16,6 +16,7 @@ Sito istituzionale di Frame Lab (software house, Verona), pubblicato su https://
 index.html              home (servizi, carosello prodotti e lavori, metodo, studio, contatti)
 prodotti/*.html         pagine prodotto (Nexogo, Gestora, Cashflow)
 prezzi.html             listino siti web e manutenzione, calcolatore, FAQ
+inizia/index.html       landing di campagna (annunci, QR, bio Instagram): stili in landing.css
 privacy-policy.html     informativa privacy (bozza da validare)
 cookie-policy.html      cookie policy (bozza da validare)
 404.html                pagina di errore (percorsi assoluti)

@@ -650,7 +650,7 @@
           if (g.getAttribute('data-mode') === mode) return;
           g.setAttribute('data-mode', mode);
           Array.prototype.forEach.call(btns, function (o) { o.setAttribute('aria-pressed', String(o === b)); });
-          var nums = scope.querySelectorAll('.care-num');
+          var nums = scope.querySelectorAll('.care-num[data-per-month]');
           Array.prototype.forEach.call(nums, function (n) {
             n.textContent = euro(parseInt(n.getAttribute('data-per-' + mode), 10) || 0);
             var per = n.parentNode.querySelector('[data-per]');
