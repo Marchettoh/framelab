@@ -5,8 +5,8 @@
 //
 // Fill in from Firebase console > Project settings > Your apps > Web app (SDK config).
 export const firebaseConfig = {
-  apiKey: '',
-  projectId: '',
+  apiKey: 'AIzaSyBNrdlj7x8BGSOTiUYgR-TRVa73-qmZzRw',
+  projectId: 'framelab-admin',
 };
 
 // Optional: restrict the login form to this email (convenience only, the real check is in the rules).
