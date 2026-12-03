@@ -20,9 +20,7 @@ ricavate dalle favicon ufficiali dei tre progetti.
 a densità 1,5 dalle pagine pubbliche dei siti, JPEG qualità 80. A 360 px l'header di Nexogo usciva
 dallo schermo, per questo si usa 390 px.
 `bloom-mobile.jpg`, `agendly-mobile.jpg`, `kairo-mobile.jpg`: 585×1170, 30/11/2026, stesse impostazioni (390×780 a densità 1,5).
-`turbomastin-mobile.jpg`: 540×1080, catturata il 27/11/2026 con viewport 360×720, JPEG qualità 78.
-`turbomastin-mobile.jpg` al momento non è usato in nessuna pagina.
 
 ## Rimossi
-Gli screenshot `*-960.jpg` e `*-480.jpg` (Nexogo, Gestora, TurboMastin) sono stati tolti perché nessuna
+Gli screenshot `*-960.jpg` e `*-480.jpg` (Nexogo, Gestora e un lavoro cliente) sono stati tolti perché nessuna
 pagina li usava più dopo il passaggio alla vetrina con pagina intera.
