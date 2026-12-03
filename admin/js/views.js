@@ -8,6 +8,7 @@ import {
 } from './ui.js';
 import * as AG from './agendly.js';
 import * as F from './finance.js';
+import * as BR from './brief.js';
 
 /* =========================================================
    Shared bits
@@ -684,6 +685,7 @@ function projectDetail(view, { id }) {
           <form class="add-line" id="taskForm"><label><span class="sr-only">Nuova attività</span><input name="t" placeholder="Nuova attività, es. Bozza grafica home" autocomplete="off"></label><button class="btn btn-sm">Aggiungi</button></form>
         </section>
       </div>
+      ${BR.briefCards(p, db.get('clients', p.clientId) || {})}
       ${p.notes ? `<section class="card"><div class="card-head"><h2>Note</h2></div><p class="notes">${esc(p.notes)}</p></section>` : ''}
       ${appointmentsCard((a) => a.projectId === id)}
       <section class="card"><div class="card-head"><h2>Dopo la consegna</h2></div>
@@ -695,7 +697,8 @@ function projectDetail(view, { id }) {
 function bindProject(view, { id }) {
   applyVars(view);
   const p = () => db.get('projects', id);
-  const upd = async (patch, msg) => { await db.save('projects', { ...p(), ...patch }); if (msg) toast(msg); render(); };
+  const upd = async (patch, msg, quiet) => { await db.save('projects', { ...p(), ...patch }); if (msg) toast(msg); if (!quiet) render(); };
+  BR.bindBrief(view, p, () => db.get('clients', p().clientId) || {}, upd);
   const trancheFields = [
     { k: 'label', label: 'Descrizione', required: true, full: true },
     { k: 'amount', label: M.netLabel('Importo'), type: 'money', required: true },
@@ -1218,6 +1221,7 @@ export const routes = [
   { path: '/preventivi/:id/stampa', nav: 'preventivi', title: 'Stampa preventivo', render: quotePrint, bind: bindPrint },
   { path: '/lavori', nav: 'lavori', title: 'Lavori', render: resetDraft(projectsList), bind: bindProjects },
   { path: '/lavori/:id', nav: 'lavori', title: 'Lavoro', render: resetDraft(projectDetail), bind: bindProject },
+  { path: '/lavori/:id/presentazione', nav: 'lavori', title: 'Presentazione per il cliente', render: (v, { id }) => { const p = db.get('projects', id); return p ? BR.presentation(p, db.get('clients', p.clientId) || {}, M.settings()) : notFound(); }, bind: (v) => BR.bindPresentation(v) },
   { path: '/manutenzioni', nav: 'manutenzioni', title: 'Manutenzioni', render: resetDraft(maintList), bind: bindMaintList },
   { path: '/manutenzioni/:id', nav: 'manutenzioni', title: 'Manutenzione', render: resetDraft(maintDetail), bind: bindMaint },
   { path: '/fatture', nav: 'fatture', title: 'Fatture e incassi', render: resetDraft(invoicesList), bind: bindInvoices },
