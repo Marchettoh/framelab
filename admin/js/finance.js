@@ -43,6 +43,7 @@ export const TAX_DEFAULTS = {
   coeff: 67,          // coefficiente di redditività (programmazione informatica)
   inps: 'separata',   // separata | artigiani | commercianti
   inpsRate: 26.07,    // Gestione Separata, professionisti senza cassa
+  otherCover: true,   // already insured elsewhere (owner is an employee, confirmed 2026-12-03): Gestione Separata at 24%
   fixedContrib: 0,    // artigiani/commercianti: contributo minimale annuo
   minIncome: 0,       // artigiani/commercianti: reddito minimale
   reduction35: false, // riduzione 35% contributi artigiani/commercianti (su domanda)
@@ -56,6 +57,12 @@ export function taxParams() {
   if (p.openDate) p.startYear = yearOf(p.openDate);
   return p;
 }
+// Gestione Separata 2026 (INPS, 3 Feb 2026): 24% for professionals already covered by another
+// compulsory pension scheme (employees, pensioners). No minimale to pay in that case either.
+export const REDUCED_SEPARATA = 24;
+export const EMPLOYEE_LIMIT = 35000; // forfettario: employee income of the previous year (2025 and 2026 rule)
+const usesReduced = (p) => p.inps === 'separata' && !!p.otherCover;
+export const inpsRateOf = (p = taxParams()) => (usesReduced(p) ? REDUCED_SEPARATA : Number(p.inpsRate));
 export const INPS_TYPES = [['separata', 'Gestione Separata (libero professionista)'], ['artigiani', 'Artigiani'], ['commercianti', 'Commercianti']];
 
 export const taxFields = () => [
@@ -63,7 +70,8 @@ export const taxFields = () => [
   { k: 'rate', label: 'Aliquota imposta sostitutiva', type: 'select', required: true, options: [['5', '5% (primi 5 anni, se hai i requisiti)'], ['15', '15%']], help: 'Con il 5% dal sesto anno il calcolo passa da solo al 15%.' },
   { k: 'coeff', label: 'Coefficiente di redditività %', type: 'number', min: 1, max: 100, step: '1', required: true, help: 'Dipende dal codice ATECO: 67% per la produzione di software.' },
   { k: 'inps', label: 'Cassa INPS', type: 'select', required: true, options: INPS_TYPES },
-  { k: 'inpsRate', label: 'Aliquota contributi %', type: 'number', min: 0, max: 50, step: '0.01', required: true, help: 'Gestione Separata 26,07%. Artigiani e commercianti: aliquota sul reddito oltre il minimale.' },
+  { k: 'otherCover', label: 'Sono anche dipendente (altra previdenza obbligatoria): Gestione Separata al 24%', type: 'checkbox', full: true, help: `Vale solo per la Gestione Separata e finché il rapporto di lavoro c'è. Il forfettario resta possibile se l'anno prima i redditi da dipendente non superano ${EMPLOYEE_LIMIT.toLocaleString('it-IT')} € (regola 2025 e 2026), salvo rapporto cessato.` },
+  { k: 'inpsRate', label: 'Aliquota contributi %', type: 'number', min: 0, max: 50, step: '0.01', required: true, help: 'Gestione Separata 26,07% (24% se hai spuntato la casella sopra: la usa da sola). Artigiani e commercianti: aliquota sul reddito oltre il minimale.' },
   { k: 'fixedContrib', label: 'Contributo fisso annuo (€)', type: 'money', help: 'Solo artigiani e commercianti: il minimale della circolare INPS dell\'anno.' },
   { k: 'minIncome', label: 'Reddito minimale (€)', type: 'money', help: 'Solo artigiani e commercianti.' },
   { k: 'reduction35', label: 'Riduzione del 35% dei contributi (artigiani e commercianti, va chiesta all\'INPS)', type: 'checkbox', full: true },
@@ -115,7 +123,7 @@ export function contribution(y) {
   const p = taxParams();
   const gross = grossIncome(y);
   if (p.inps === 'separata') {
-    const v = round2(gross * Number(p.inpsRate) / 100);
+    const v = round2(gross * inpsRateOf(p) / 100);
     return { fixed: 0, variable: v, total: v };
   }
   const fixed = round2((Number(p.fixedContrib) || 0) * red());
@@ -278,7 +286,7 @@ export function summary(y) {
   const contrib = contribution(y).total;
   const p = taxParams();
   // Share of each euro collected to set aside: contributions plus tax on the income net of contributions.
-  const inpsK = Number(p.inpsRate) * (p.inps === 'separata' ? 1 : red()) / 100;
+  const inpsK = inpsRateOf(p) * (p.inps === 'separata' ? 1 : red()) / 100;
   const reservePct = round2(Number(p.coeff) * (inpsK + rateFor(y) / 100 * (1 - inpsK)));
   return { rev, out, costs, tax, contrib, net: round2(rev - costs - tax - contrib), cash: round2(rev - out), reservePct };
 }
