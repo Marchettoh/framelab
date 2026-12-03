@@ -9,6 +9,7 @@ import {
 import * as AG from './agendly.js';
 import * as F from './finance.js';
 import * as BR from './brief.js';
+import * as CT from './contract.js';
 
 /* =========================================================
    Shared bits
@@ -489,7 +490,8 @@ function quoteEditor(view, { id }) {
           ${fieldHtml({ k: 'notes', label: 'Note per il cliente', type: 'textarea', full: true, rows: 3 }, q.notes)}
         </div>
         ${isNew ? '' : `<div class="card-foot">
-          ${q.status === 'accettato' && !(q.projectId && db.get('projects', q.projectId)) ? '<button class="btn btn-sm" data-act="toProject">Crea il lavoro con rate 40/30/30</button>' : ''}
+          ${q.status === 'accettato' ? (q.contract ? `<a class="btn btn-sm" href="#/preventivi/${q.id}/contratto">Apri il contratto ${q.contract.status === 'firmato' ? '(firmato)' : ''}</a>` : '<button class="btn btn-sm" data-act="newContract">Crea il contratto</button>') : ''}
+          ${q.status === 'accettato' && !(q.projectId && db.get('projects', q.projectId)) ? '<button class="btn btn-sm btn-secondary" data-act="toProject">Crea il lavoro con rate 40/30/30</button>' : ''}
           ${q.status !== 'accettato' ? '<button class="btn btn-sm btn-secondary" data-act="accept">Segna come accettato</button>' : ''}
           <button class="btn-text" data-act="duplicate">Duplica</button>
           <button class="btn-text btn-text--danger" data-act="delete">Elimina</button>
@@ -554,7 +556,8 @@ function bindQuote(view, { id }) {
     addItem: () => { sync(); q.items.push({ desc: '', qty: 1, price: 0 }); render(); const rows = $$('.item textarea', $('#view')); rows[rows.length - 1]?.focus(); },
     delItem: (d) => { sync(); q.items.splice(Number(d.i), 1); render(); },
     save: async () => { const s = await persist(); toast('Preventivo salvato'); if (id === 'nuovo') location.hash = `#/preventivi/${s.id}`; else render(); },
-    accept: async () => { await persist({ status: 'accettato' }); toast('Preventivo accettato'); render(); },
+    accept: async () => { await persist({ status: 'accettato' }); toast('Preventivo accettato: ora puoi creare il contratto'); render(); },
+    newContract: async () => { const s = await persist(); if (await createContract(s)) location.hash = `#/preventivi/${s.id}/contratto`; },
     toProject: async () => { const s = await persist(); const p = await M.projectFromQuote(s); draft = null; toast('Lavoro creato con le rate 40/30/30'); location.hash = `#/lavori/${p.id}`; },
     duplicate: async () => {
       sync();
@@ -608,6 +611,57 @@ function quotePrint(view, { id }) {
 function bindPrint(view) { actions(view, { print: () => window.print() }); }
 
 /* =========================================================
+   Contratto dal preventivo
+   ========================================================= */
+async function contractParams(q, title) {
+  const client = db.get('clients', q.clientId) || {};
+  const cur = { ...CT.contractDefaults(q, client), ...(q.contract?.params || {}) };
+  const data = await formDialog({ title, fields: CT.contractFields(), data: cur, okLabel: 'Genera il contratto',
+    extra: '<p class="f-note">Il testo parte dalle bozze di contratto di Frame Lab ed è da far rivedere a un avvocato prima di usarlo. Dati dello studio da Impostazioni, prezzi e voci dal preventivo.</p>' });
+  return data;
+}
+async function createContract(q) {
+  const params = await contractParams(q, `Contratto per ${q.number}`);
+  if (!params) return false;
+  await db.save('quotes', { ...db.get('quotes', q.id), contract: { number: CT.nextContractNumber(), date: today(), status: 'bozza', params } });
+  toast('Contratto creato');
+  return true;
+}
+function contractPage(view, { id }) {
+  const q = db.get('quotes', id);
+  if (!q || !q.contract) return notFound();
+  const client = db.get('clients', q.clientId) || {};
+  const c = q.contract;
+  const st = CT.STATUS.find(([v]) => v === c.status) || CT.STATUS[0];
+  return `<div class="print-bar no-print"><a class="crumb" href="#/preventivi/${esc(id)}">← Torna al preventivo</a>
+      <span class="ct-actions"><span class="st st--${st[2]}">${esc(st[1])}${c.status === 'firmato' && c.signedDate ? ` il ${fdate(c.signedDate)}` : ''}</span>
+      <button class="btn btn-secondary" data-act="params">Modifica le condizioni</button>
+      ${c.status === 'bozza' ? '<button class="btn btn-secondary" data-act="sent">Segna come inviato</button>' : ''}
+      ${c.status !== 'firmato' ? '<button class="btn btn-secondary" data-act="signed">Segna come firmato</button>' : '<button class="btn btn-secondary" data-act="unsign">Riapri</button>'}
+      <button class="btn" data-act="print">Stampa o salva PDF</button></span></div>
+    <p class="f-note no-print">Bozza da far rivedere a un avvocato. Per firmare: salva il PDF e mandalo al cliente; si firma a mano (due firme: contratto e clausole) oppure con firma digitale o firma elettronica avanzata. ${c.signMethod ? `Firmato con: ${esc((CT.SIGN_METHODS.find(([v]) => v === c.signMethod) || [, ''])[1])}.` : ''}</p>`
+    + CT.contractDoc(q, client);
+}
+function bindContract(view, { id }) {
+  const q = () => db.get('quotes', id);
+  const upd = async (patch, msg) => { const cur = q(); await db.save('quotes', { ...cur, contract: { ...cur.contract, ...patch } }); if (msg) toast(msg); render(); };
+  actions(view, {
+    print: () => window.print(),
+    params: async () => { const p = await contractParams(q(), 'Condizioni del contratto'); if (p) await upd({ params: p }, 'Contratto aggiornato'); },
+    sent: () => upd({ status: 'inviato', sentDate: today() }, 'Segnato come inviato'),
+    unsign: () => upd({ status: 'inviato', signedDate: '', signMethod: '' }),
+    signed: async () => {
+      const d = await formDialog({ title: 'Contratto firmato', okLabel: 'Salva', data: { signedDate: today(), signMethod: 'digitale' }, fields: [
+        { k: 'signedDate', label: 'Data della firma', type: 'date', required: true },
+        { k: 'signMethod', label: 'Come è stato firmato', type: 'select', required: true, options: CT.SIGN_METHODS },
+        { k: 'signNote', label: 'Dove si trova il file firmato', full: true, placeholder: 'es. cartella del cliente sul PC, e-mail del 5 dicembre' },
+      ] });
+      if (d) await upd({ status: 'firmato', ...d }, 'Contratto firmato');
+    },
+  });
+}
+
+/* =========================================================
    Lavori
    ========================================================= */
 function projectsList() {
@@ -651,7 +705,7 @@ function projectDetail(view, { id }) {
   return `<a class="crumb" href="#/lavori">← Lavori</a>`
     + head({
       kicker: ['03', esc(p.kind || 'Lavoro')], title: esc(p.title),
-      lead: `${pill('project', p.status)} ${clientLink(p.clientId)}${quote ? ` · da <a class="lnk" href="#/preventivi/${quote.id}">${esc(quote.number)}</a>` : ''}`,
+      lead: `${pill('project', p.status)} ${clientLink(p.clientId)}${quote ? ` · da <a class="lnk" href="#/preventivi/${quote.id}">${esc(quote.number)}</a>` : ''}${quote?.contract ? ` · <a class="lnk" href="#/preventivi/${quote.id}/contratto">contratto ${quote.contract.status === 'firmato' ? 'firmato' : 'da firmare'}</a>` : ''}`,
       actions: '<button class="btn btn-secondary" data-act="appt">Impegno</button><button class="btn btn-secondary" data-act="edit">Modifica</button>',
     })
     + `<section class="card progress-card">
@@ -1079,7 +1133,9 @@ function bindConti(view) {
    Impostazioni
    ========================================================= */
 const settingsFields = [
-  { k: 'company', label: 'Ragione sociale', required: true },
+  { k: 'company', label: 'Nome dell\'attività', required: true },
+  { k: 'owner', label: 'Titolare (firma i contratti)' },
+  { k: 'rea', label: 'Numero REA (se iscritto al Registro imprese)' },
   { k: 'vat', label: 'Partita IVA' },
   { k: 'taxCode', label: 'Codice fiscale' },
   { k: 'address', label: 'Sede', full: true },
@@ -1218,6 +1274,7 @@ export const routes = [
   { path: '/clienti/:id', nav: 'clienti', title: 'Cliente', render: resetDraft(clientDetail), bind: bindClient },
   { path: '/preventivi', nav: 'preventivi', title: 'Preventivi', render: (v, p) => { draft = null; return quotesList(v, p); }, bind: bindQuotes },
   { path: '/preventivi/:id', nav: 'preventivi', title: 'Preventivo', render: quoteEditor, bind: bindQuote },
+  { path: '/preventivi/:id/contratto', nav: 'preventivi', title: 'Contratto', render: contractPage, bind: bindContract },
   { path: '/preventivi/:id/stampa', nav: 'preventivi', title: 'Stampa preventivo', render: quotePrint, bind: bindPrint },
   { path: '/lavori', nav: 'lavori', title: 'Lavori', render: resetDraft(projectsList), bind: bindProjects },
   { path: '/lavori/:id', nav: 'lavori', title: 'Lavoro', render: resetDraft(projectDetail), bind: bindProject },
