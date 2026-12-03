@@ -11,3 +11,10 @@ export const firebaseConfig = {
 
 // Optional: restrict the login form to this email (convenience only, the real check is in the rules).
 export const adminEmailHint = 'info@framelabweb.it';
+
+// Agendly (separate Firebase project) for the "Collega Agendly" feature.
+// Public web identifiers, the same ones shipped in the Agendly app itself.
+export const agendlyConfig = {
+  apiKey: 'AIzaSyDoUT_ml3eqkE5cREnvTXtxuTJKqSAbFkw',
+  projectId: 'agendly-372bf',
+};

@@ -5,6 +5,7 @@ import { adminEmailHint } from './config.js';
 import { $, $$, esc, toast } from './ui.js';
 import { routes, notFound } from './views.js';
 import { seedDemo } from './demo.js';
+import { restoreAgendly, loadAgendly, onAgendlyChange } from './agendly.js';
 
 const root = document.documentElement;
 root.classList.add('js');
@@ -92,6 +93,7 @@ async function enter({ demo, uid }) {
   $('#demoBadge').hidden = !demo;
   if (!location.hash) location.hash = '#/';
   render();
+  if (restoreAgendly()) loadAgendly();
 }
 
 function logout() {
@@ -197,6 +199,11 @@ function boot() {
   $('#scrim').addEventListener('click', closeMenu);
   window.addEventListener('hashchange', render);
   db.onChange(() => { /* views re-render explicitly after saving */ });
+  // Agendly data arrives after the page: refresh the views that show it (never the quote editor or an open dialog).
+  onAgendlyChange(() => {
+    if (/^#\/preventivi\//.test(location.hash) || document.querySelector('dialog[open]')) return;
+    render();
+  });
   $('#year').textContent = new Date().getFullYear();
 
   const s = auth.isConfigured() ? auth.restore() : null;

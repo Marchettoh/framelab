@@ -1,6 +1,7 @@
 // Domain model: statuses, form schemas, defaults and calculations.
 import * as db from './db.js';
 import { today, addDays, addMonths, round2, daysBetween, parseDate } from './ui.js';
+import { agendlyState, agendlySession, itemUrl } from './agendly.js';
 
 /* ---------- Status catalogues: [value, label, tone] ---------- */
 export const STATUS = {
@@ -130,7 +131,16 @@ export function agenda({ from = addDays(today(), -60), to = addDays(today(), 120
   for (const q of db.all('quotes')) {
     if (q.status === 'inviato') push({ date: q.validUntil, title: `Validità preventivo ${q.number}`, kind: 'Preventivo', clientId: q.clientId, href: `#/preventivi/${q.id}`, src: 'quote' });
   }
-  return ev.sort((a, b) => a.date.localeCompare(b.date));
+  // Agendly appointments (linked to a client when created from the admin).
+  if (agendlySession()) {
+    const links = new Map(db.all('appointments').map((a) => [a.itemId, a]));
+    for (const it of agendlyState().items) {
+      if (it.status === 'completato') continue;
+      const l = links.get(it.id) || {};
+      push({ date: it.date, time: it.time || '', title: it.title, kind: 'Agendly', clientId: l.clientId, href: itemUrl(it), external: true, src: 'agendly' });
+    }
+  }
+  return ev.sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')));
 }
 
 /* ---------- Form schemas ---------- */

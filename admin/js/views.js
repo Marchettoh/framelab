@@ -6,6 +6,7 @@ import {
   $, $$, esc, eur, eur0, fdate, fdateLong, relDays, today, addDays, round2, daysBetween,
   applyVars, toast, confirmDialog, formDialog, fieldHtml, readForm, uid,
 } from './ui.js';
+import * as AG from './agendly.js';
 
 /* =========================================================
    Shared bits
@@ -154,6 +155,53 @@ async function del(col, id, label, back) {
   if (back) location.hash = back; else render();
 }
 
+/* ---------- Agendly ---------- */
+const extLink = (e) => (e.href ? `<a href="${e.href}"${e.external ? ' target="_blank" rel="noopener noreferrer"' : ''}>${esc(e.title)}${e.external ? '<span class="sr-only"> (apre Agendly)</span>' : ''}</a>` : `<b>${esc(e.title)}</b>`);
+const agTag = '<span class="ag-badge">Agendly</span>';
+
+async function newAppointment(pre = {}) {
+  if (!AG.agendlySession()) {
+    toast('Prima collega Agendly in Impostazioni', 'warn');
+    location.hash = '#/impostazioni';
+    return;
+  }
+  const fields = [
+    { k: 'title', label: 'Titolo', required: true, full: true, placeholder: 'es. Call con il cliente' },
+    { k: 'type', label: 'Tipo', type: 'select', required: true, options: [['evento', 'Evento (appuntamento)'], ['attivita', 'Attività'], ['promemoria', 'Promemoria']], def: 'evento' },
+    { k: 'priority', label: 'Priorità', type: 'select', required: true, options: [['bassa', 'Bassa'], ['media', 'Media'], ['alta', 'Alta'], ['urgente', 'Urgente']], def: 'media' },
+    { k: 'date', label: 'Giorno', type: 'date', required: true, def: today() },
+    { k: 'time', label: 'Ora di inizio', type: 'time', help: 'Vuota = tutto il giorno' },
+    { k: 'endTime', label: 'Ora di fine', type: 'time' },
+    { k: 'reminderMinutes', label: 'Notifica', type: 'select', options: [['10', '10 minuti prima'], ['30', '30 minuti prima'], ['60', '1 ora prima'], ['1440', '1 giorno prima']], def: '30' },
+    { k: 'clientId', label: 'Cliente', type: 'select', options: M.clientOpts },
+    { k: 'description', label: 'Note', type: 'textarea', full: true },
+  ];
+  const data = await formDialog({
+    title: 'Nuovo impegno in Agendly', fields, data: pre, okLabel: 'Aggiungi ad Agendly',
+    extra: `<p class="f-note">Va in <b>${esc(AG.targetName())}</b> di Agendly, con la notifica sul telefono. Puoi cambiare agenda in Impostazioni.</p>`,
+  });
+  if (!data) return;
+  if (data.endTime && data.time && data.endTime < data.time) throw new Error('L\'ora di fine è prima dell\'inizio.');
+  const c = data.clientId && db.get('clients', data.clientId);
+  const lines = [data.description, c && `Cliente: ${c.name}`, c && c.contact && `Referente: ${c.contact}`, c && c.phone && `Tel: ${c.phone}`].filter(Boolean);
+  const item = await AG.createAgendlyItem({ ...data, description: lines.join('\n') });
+  await db.save('appointments', { itemId: item.id, agendaId: item.agendaId || '', title: item.title, date: item.date, time: item.time || '', clientId: data.clientId || '', projectId: pre.projectId || '', maintenanceId: pre.maintenanceId || '' });
+  toast('Impegno aggiunto ad Agendly');
+  render();
+}
+
+function appointmentsCard(filter) {
+  const list = db.all('appointments').filter(filter).sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
+  const items = new Map(AG.agendlyState().items.map((i) => [i.id, i]));
+  return `<section class="card"><div class="card-head"><h2>Impegni ${agTag}</h2><button class="btn-text" data-act="appt">+ Nuovo</button></div>
+    ${list.length ? `<ul class="list-mini" role="list">${list.map((a) => {
+      const it = items.get(a.itemId);
+      const done = it && it.status === 'completato';
+      return `<li><a href="${AG.itemUrl({ id: a.itemId })}" target="_blank" rel="noopener noreferrer"><span><b>${esc(it ? it.title : a.title)}</b><small>${fdate(a.date)}${a.time ? ` · ${esc(a.time)}` : ''} · ${relDays(a.date)}</small></span><span class="lm-right">${done ? tag('Fatto', 'ok') : a.date < today() ? tag('Passato', 'muted') : tag('In agenda', 'info')}</span></a></li>`;
+    }).join('')}</ul>` : `<p class="muted">${AG.agendlySession() ? 'Nessun impegno.' : 'Collega Agendly in Impostazioni per fissare impegni con notifica.'}</p>`}
+  </section>`;
+}
+
 /* =========================================================
    Dashboard
    ========================================================= */
@@ -186,6 +234,7 @@ function dashboard() {
       <div class="hero-band-actions">
         <a class="btn btn-glow" href="#/preventivi/nuovo">Nuovo preventivo <span class="arrow" aria-hidden="true">→</span></a>
         <button class="btn btn-secondary" data-act="newClient">Nuovo cliente</button>
+        <button class="btn btn-secondary" data-act="appt">Nuovo impegno</button>
       </div>
     </div>
   </section>
@@ -210,7 +259,7 @@ function dashboard() {
       <div class="card-head"><h2 id="sc-t">Prossime scadenze</h2><a class="lnk" href="#/scadenze">Agenda</a></div>
       ${upcoming.length ? `<ul class="agenda-mini" role="list">${upcoming.map((e) => `<li class="${e.date < today() ? 'is-late' : ''}">
         <span class="ag-date"><b>${e.date.slice(8, 10)}</b>${esc(new Date(e.date).toLocaleDateString('it-IT', { month: 'short' }))}</span>
-        <span class="ag-body">${e.href ? `<a href="${e.href}">${esc(e.title)}</a>` : esc(e.title)}<small>${esc(e.clientId ? M.clientName(e.clientId) : e.kind)} · ${relDays(e.date)}${e.amount ? ` · ${eur(e.amount)}` : ''}</small></span></li>`).join('')}</ul>`
+        <span class="ag-body">${extLink(e)}<small>${e.src === 'agendly' ? `${agTag} ` : ''}${e.time ? `${esc(e.time)} · ` : ''}${esc(e.clientId ? M.clientName(e.clientId) : e.kind)} · ${relDays(e.date)}${e.amount ? ` · ${eur(e.amount)}` : ''}</small></span></li>`).join('')}</ul>`
         : empty('Nessuna scadenza nelle prossime tre settimane.')}
     </section>
 
@@ -233,6 +282,7 @@ function bindDashboard(view) {
   actions(view, {
     newClient: async () => { const c = await newClient(); if (c) location.hash = `#/clienti/${c.id}`; },
     newProject: () => newProject(),
+    appt: () => newAppointment(),
   });
 }
 
@@ -282,7 +332,7 @@ function clientDetail(view, { id }) {
   return `<a class="crumb" href="#/clienti">← Clienti</a>`
     + head({
       kicker: ['01', 'Scheda cliente'], title: esc(c.name), lead: `${pill('client', c.status)}`,
-      actions: '<button class="btn btn-secondary" data-act="edit">Modifica</button><a class="btn" href="#/preventivi/nuovo?cliente=' + esc(id) + '">Preventivo</a>',
+      actions: '<button class="btn btn-secondary" data-act="edit">Modifica</button><button class="btn btn-secondary" data-act="appt">Impegno</button><a class="btn" href="#/preventivi/nuovo?cliente=' + esc(id) + '">Preventivo</a>',
     })
     + `<section class="kpis kpis--3">
         <div class="kpi"><span class="kpi-label">Incassato</span><strong class="kpi-value">${eur0(paid)}</strong><span class="kpi-sub">imponibile</span></div>
@@ -296,6 +346,7 @@ function clientDetail(view, { id }) {
           <div class="card-foot"><button class="btn-text btn-text--danger" data-act="delete">Elimina cliente</button></div>
         </section>
         <div class="stack">
+          ${appointmentsCard((a) => a.clientId === id)}
           <section class="card"><div class="card-head"><h2>Lavori</h2><button class="btn-text" data-act="newProject">+ Nuovo</button></div>
             ${projects.length ? `<ul class="proj-mini" role="list">${projects.map((p) => `<li><a href="#/lavori/${p.id}"><span class="pm-top"><b>${esc(p.title)}</b>${pill('project', p.status)}</span><span class="pm-sub">${esc(p.kind || '')}${p.amount ? ` · ${eur0(p.amount)}` : ''}</span>${bar(p.progress)}</a></li>`).join('')}</ul>` : '<p class="muted">Nessun lavoro.</p>'}
           </section>
@@ -324,6 +375,7 @@ function bindClient(view, { id }) {
     newMaint: () => newMaintenance({ clientId: id }),
     newInvoice: () => editInvoice(null, { clientId: id }),
     invoice: (d) => editInvoice(d.id),
+    appt: () => newAppointment({ clientId: id }),
   });
 }
 
@@ -583,7 +635,7 @@ function projectDetail(view, { id }) {
     + head({
       kicker: ['03', esc(p.kind || 'Lavoro')], title: esc(p.title),
       lead: `${pill('project', p.status)} ${clientLink(p.clientId)}${quote ? ` · da <a class="lnk" href="#/preventivi/${quote.id}">${esc(quote.number)}</a>` : ''}`,
-      actions: '<button class="btn btn-secondary" data-act="edit">Modifica</button>',
+      actions: '<button class="btn btn-secondary" data-act="appt">Impegno</button><button class="btn btn-secondary" data-act="edit">Modifica</button>',
     })
     + `<section class="card progress-card">
         <div class="pg-row"><div><span class="kpi-label">Avanzamento</span><strong class="pg-num">${Math.round(p.progress || 0)}%</strong></div>
@@ -617,6 +669,7 @@ function projectDetail(view, { id }) {
         </section>
       </div>
       ${p.notes ? `<section class="card"><div class="card-head"><h2>Note</h2></div><p class="notes">${esc(p.notes)}</p></section>` : ''}
+      ${appointmentsCard((a) => a.projectId === id)}
       <section class="card"><div class="card-head"><h2>Dopo la consegna</h2></div>
         ${maint.length ? `<ul class="list-mini" role="list">${maint.map((m) => `<li><a href="#/manutenzioni/${m.id}"><span><b>Manutenzione ${esc(M.PLANS[m.plan]?.label || '')}</b><small>dal ${fdate(m.startDate)}</small></span><span class="lm-right">${eur0(M.maintenanceFee(m))}/mese${pill('maintenance', m.status)}</span></a></li>`).join('')}</ul>`
           : '<p class="muted">Nessun contratto di manutenzione collegato.</p><div class="card-foot"><button class="btn btn-sm btn-secondary" data-act="newMaint">Attiva la manutenzione</button></div>'}
@@ -670,6 +723,7 @@ function bindProject(view, { id }) {
       await upd({ tranches }, `Fattura ${inv.number} creata (da emettere)`);
     },
     newMaint: () => newMaintenance({ clientId: p().clientId, projectId: id, siteUrl: p().url || '' }),
+    appt: () => newAppointment({ clientId: p().clientId, projectId: id, title: `${p().title}: ` }),
     delete: () => del('projects', id, 'questo lavoro', '#/lavori'),
   });
 }
@@ -718,7 +772,7 @@ function maintDetail(view, { id }) {
     + head({
       kicker: ['04', 'Contratto di manutenzione'], title: `Piano ${esc(plan.label)} · ${esc(M.clientName(m.clientId))}`,
       lead: `${pill('maintenance', m.status)} ${clientLink(m.clientId)}${proj ? ` · <a class="lnk" href="#/lavori/${proj.id}">${esc(proj.title)}</a>` : ''}`,
-      actions: '<button class="btn btn-secondary" data-act="edit">Modifica</button><button class="btn" data-act="log">Registra intervento</button>',
+      actions: '<button class="btn btn-secondary" data-act="edit">Modifica</button><button class="btn btn-secondary" data-act="appt">Impegno</button><button class="btn" data-act="log">Registra intervento</button>',
     })
     + `<section class="kpis kpis--3">
         <div class="kpi kpi--accent"><span class="kpi-label">Canone</span><strong class="kpi-value">${eur(fee)}<small>/mese</small></strong><span class="kpi-sub">fattura ${esc(m.billing)}: ${eur(fee * months)}</span></div>
@@ -770,6 +824,7 @@ function bindMaint(view, { id }) {
       render();
     },
     openInvoice: (d) => editInvoice(d.id),
+    appt: () => newAppointment({ clientId: m().clientId, maintenanceId: id, title: `Manutenzione ${m().domain || M.clientName(m().clientId)}: ` }),
     delete: () => del('maintenances', id, 'questo contratto', '#/manutenzioni'),
   });
 }
@@ -832,10 +887,13 @@ function deadlines() {
   for (const e of next) (byMonth[e.date.slice(0, 7)] ||= []).push(e);
   const row = (e) => `<li class="${e.done ? 'is-done' : ''} ${e.date < today() && !e.done ? 'is-late' : ''}">
       <span class="ag-date"><b>${e.date.slice(8, 10)}</b>${esc(new Date(e.date).toLocaleDateString('it-IT', { weekday: 'short' }))}</span>
-      <span class="ag-body">${e.href ? `<a href="${e.href}">${esc(e.title)}</a>` : `<b>${esc(e.title)}</b>`}<small>${esc(e.kind)}${e.clientId ? ` · ${esc(M.clientName(e.clientId))}` : ''} · ${relDays(e.date)}${e.amount ? ` · ${eur(e.amount)}` : ''}</small></span>
-      ${e.src === 'deadline' ? `<span class="ag-acts"><button class="btn-text" data-act="done" data-id="${e.id}">${e.done ? 'Riapri' : 'Fatto'}</button><button class="btn-text" data-act="edit" data-id="${e.id}">Modifica</button></span>` : `<span class="ag-src">${esc({ invoice: 'da fattura', project: 'da lavoro', tranche: 'da lavoro', maintenance: 'da contratto', domain: 'da contratto', quote: 'da preventivo' }[e.src] || '')}</span>`}
+      <span class="ag-body">${extLink(e)}<small>${e.src === 'agendly' ? `${agTag} ` : `${esc(e.kind)} · `}${e.time ? `${esc(e.time)} · ` : ''}${e.clientId ? `${esc(M.clientName(e.clientId))} · ` : ''}${relDays(e.date)}${e.amount ? ` · ${eur(e.amount)}` : ''}</small></span>
+      ${e.src === 'deadline' ? `<span class="ag-acts"><button class="btn-text" data-act="done" data-id="${e.id}">${e.done ? 'Riapri' : 'Fatto'}</button><button class="btn-text" data-act="edit" data-id="${e.id}">Modifica</button>${toAg(e)}</span>`
+        : e.src === 'agendly' ? '' : `<span class="ag-acts"><span class="ag-src">${esc({ invoice: 'da fattura', project: 'da lavoro', tranche: 'da lavoro', maintenance: 'da contratto', domain: 'da contratto', quote: 'da preventivo' }[e.src] || '')}</span>${toAg(e)}</span>`}
     </li>`;
-  return head({ kicker: ['06', 'Agenda'], title: 'Scadenze', lead: 'Consegne, rate, fatture, rinnovi e domini raccolti in automatico, più le scadenze che aggiungi tu.', actions: '<button class="btn" data-act="new">Nuova scadenza</button>' })
+  const toAg = (e) => (e.date >= today() && !e.done ? `<button class="btn-text" data-act="toAg" data-date="${esc(e.date)}" data-title="${esc(e.title)}" data-client="${esc(e.clientId || '')}">→ Agendly</button>` : '');
+  return head({ kicker: ['06', 'Agenda'], title: 'Scadenze', lead: `Consegne, rate, fatture, rinnovi e domini raccolti in automatico, le scadenze che aggiungi tu${AG.agendlySession() ? ' e i tuoi impegni di Agendly' : ''}.`, actions: '<button class="btn btn-secondary" data-act="appt">Impegno in Agendly</button><button class="btn" data-act="new">Nuova scadenza</button>' })
+    + (AG.agendlySession() ? (AG.agendlyState().error ? `<p class="f-note">${esc(AG.agendlyState().error)}</p>` : '') : '<p class="f-note">Collega Agendly in <a class="lnk" href="#/impostazioni">Impostazioni</a> per vedere qui anche i tuoi appuntamenti e fissarne di nuovi con la notifica.</p>')
     + `<div class="toolbar">${chips('show', [['todo', 'Da fare'], ['all', 'Tutte']], show)}</div>`
     + (late.length ? `<section class="card card--late"><div class="card-head"><h2>In ritardo</h2><span class="card-meta">${late.length}</span></div><ul class="agenda" role="list">${late.map(row).join('')}</ul></section>` : '')
     + (Object.keys(byMonth).length ? Object.entries(byMonth).map(([k, xs]) => `<section class="card"><div class="card-head"><h2>${esc(new Date(`${k}-01T12:00`).toLocaleDateString('it-IT', { month: 'long', year: 'numeric' }))}</h2><span class="card-meta">${xs.length}</span></div><ul class="agenda" role="list">${xs.map(row).join('')}</ul></section>`).join('')
@@ -847,6 +905,8 @@ function bindDeadlines(view) {
     new: () => editDeadline(null),
     edit: (d) => editDeadline(d.id),
     done: async (d) => { const x = db.get('deadlines', d.id); await db.save('deadlines', { ...x, done: !x.done }); render(); },
+    appt: () => newAppointment(),
+    toAg: (d) => newAppointment({ date: d.date, title: d.title, clientId: d.client, type: 'promemoria', reminderMinutes: '1440' }),
   });
 }
 
@@ -885,6 +945,7 @@ function settingsPage() {
         </div>
         <div class="card-foot"><button class="btn-text" data-act="plAdd">+ Voce</button><button class="btn btn-sm" data-act="plSave">Salva il listino</button><button class="btn-text" data-act="plReset">Ripristina listino 2026</button></div>
       </section>
+      ${agendlyCard()}
       <section class="card"><div class="card-head"><h2>Copia di sicurezza</h2></div>
         <p class="muted">Scarica tutti i dati in un file JSON da conservare, o ripristinali da un file scaricato prima. L'importazione aggiunge e sovrascrive, non cancella niente.</p>
         <div class="card-foot"><button class="btn btn-sm" data-act="export">Scarica i dati</button>
@@ -892,7 +953,43 @@ function settingsPage() {
           ${db.demoMode ? '<button class="btn-text btn-text--danger" data-act="resetDemo">Svuota i dati di prova</button>' : ''}</div>
       </section>`;
 }
+function agendlyCard() {
+  const sess = AG.agendlySession();
+  const st = AG.agendlyState();
+  if (!sess) {
+    return `<section class="card ag-card" id="agendly"><div class="card-head"><h2>Collega Agendly ${agTag}</h2></div>
+      <p class="muted">Entra con il tuo account Agendly: gli impegni che fissi qui per clienti e lavori finiscono nella tua agenda, con la notifica sul telefono, e quelli di Agendly compaiono in Scadenze e Panoramica.</p>
+      <form id="agForm" class="form-grid ag-form" novalidate>
+        ${fieldHtml({ k: 'agEmail', label: 'Email di Agendly', type: 'email', required: true }, AG.agendlySession()?.email || '')}
+        ${fieldHtml({ k: 'agPassword', label: 'Password di Agendly', type: 'password', required: true })}
+        <div class="f--full ag-form-foot"><button class="btn btn-sm">Collega Agendly</button><button type="button" class="btn-text" data-act="agPwd">Entri in Agendly con Google? Crea una password</button></div>
+      </form></section>`;
+  }
+  const opts = [['', 'Agenda personale'], ...st.agendas.map((a) => [a.id, `${a.name} · ${a.kind === 'lavoro' ? 'Lavoro' : 'Casa'}`])];
+  return `<section class="card ag-card" id="agendly"><div class="card-head"><h2>Agendly ${agTag}</h2><span class="card-meta">${esc(sess.email)}</span></div>
+    ${st.error ? `<p class="f-note">${esc(st.error)}</p>` : `<p class="muted">${st.loaded ? `Collegato: ${st.items.length} impegni letti.` : 'Leggo gli impegni…'}</p>`}
+    <div class="form-grid">
+      <label class="f" for="agTarget"><span class="f-label">I nuovi impegni vanno in</span><select id="agTarget">${opts.map(([v, l]) => `<option value="${esc(v)}"${v === AG.target() ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>
+        <small class="f-help">In uno spazio Lavoro l'impegno è assegnato a te e lo vedono anche gli altri titolari.</small></label>
+    </div>
+    <div class="card-foot"><a class="btn btn-sm btn-secondary" href="${AG.APP_URL}/agenda" target="_blank" rel="noopener noreferrer">Apri Agendly</a><button class="btn-text" data-act="agReload">Aggiorna</button><button class="btn-text btn-text--danger" data-act="agOff">Scollega</button></div>
+  </section>`;
+}
+
 function bindSettings(view) {
+  const agForm = $('#agForm', view);
+  if (agForm) {
+    agForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!agForm.reportValidity()) return;
+      const btn = agForm.querySelector('button.btn');
+      btn.disabled = true;
+      try { await AG.connectAgendly(agForm.agEmail.value.trim(), agForm.agPassword.value); toast('Agendly collegato'); render(); }
+      catch (err) { toast(err.message, 'bad'); btn.disabled = false; }
+    });
+  }
+  const sel = $('#agTarget', view);
+  if (sel) sel.addEventListener('change', () => { AG.setTarget(sel.value); AG.loadAgendly(); toast('Agenda scelta'); });
   const form = $('#setForm', view);
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -914,6 +1011,14 @@ function bindSettings(view) {
       document.body.append(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 2000);
     },
+    agPwd: async () => {
+      const email = agForm && agForm.agEmail.value.trim();
+      if (!email) throw new Error('Scrivi prima la tua email di Agendly.');
+      await AG.agendlyPasswordEmail(email);
+      toast('Ti abbiamo inviato un\'email per impostare la password di Agendly');
+    },
+    agReload: async () => { await AG.loadAgendly(); toast('Agendly aggiornato'); },
+    agOff: async () => { if (await confirmDialog('Scollegare Agendly da questo browser? Gli impegni restano in Agendly.')) { AG.disconnectAgendly(); render(); } },
     resetDemo: async () => { if (await confirmDialog('Svuotare tutti i dati di prova di questo browser?', { danger: true, okLabel: 'Svuota' })) { db.clearDemo(); location.reload(); } },
   });
   $('#importFile', view).addEventListener('change', async (e) => {

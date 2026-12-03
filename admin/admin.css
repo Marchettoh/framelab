@@ -710,3 +710,10 @@ a.kpi:hover { transform: translateY(-3px); border-color: rgba(124, 58, 237, .4);
 @media (max-width: 340px) {
   .kpis, .kpis--3 { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ---------- Agendly ---------- */
+.ag-badge { display: inline-flex; align-items: center; padding: .08rem .5rem; border-radius: 6px; background: #E0ECFF; color: #1D4ED8; font-size: .68rem; font-weight: 800; letter-spacing: .04em; vertical-align: middle; }
+.card-head h2 .ag-badge { margin-left: .35rem; }
+.ag-form { margin-top: 1rem; }
+.ag-form-foot { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; }
+.ag-acts .ag-src { align-self: center; }

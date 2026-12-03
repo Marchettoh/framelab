@@ -35,3 +35,15 @@ Finché `config.js` è vuoto, aprendo `/admin/` da **localhost** compare "Entra 
 - **Listino** precaricato con i prezzi approvati il 2026-12-01 (IVA esclusa), modificabile in Impostazioni.
 - **Copia di sicurezza**: Impostazioni → "Scarica i dati" salva tutto in un file JSON; "Importa da file" lo ripristina.
 - Sessione: senza "Ricordami" si chiude con la scheda del browser.
+
+## Collegamento con Agendly
+
+In **Impostazioni → Collega Agendly** si entra con l'account di Agendly (progetto Firebase separato `agendly-372bf`, sempre via REST). Da quel momento:
+
+- **Nuovo impegno** (Panoramica, scheda cliente, lavoro, manutenzione, Scadenze) crea la voce direttamente in Agendly, categoria "lavoro", con notifica push: la invia la Cloud Function dei promemoria di Agendly.
+- Si sceglie dove vanno i nuovi impegni: agenda personale o uno spazio di Agendly (in uno spazio Lavoro l'impegno è assegnato a sé, visibilità "assegnati").
+- Gli impegni di Agendly compaiono in **Scadenze** e **Panoramica**; quelli creati dal gestionale restano legati al cliente (collezione `appointments`) e compaiono nella sua scheda.
+- Ogni scadenza automatica (consegne, rate, rinnovi, domini) ha il pulsante **→ Agendly** per trasformarla in promemoria.
+- Valgono le regole di Agendly: il gestionale può fare solo ciò che quell'account può fare nell'app.
+- Se in Agendly entri con Google, "Crea una password" invia l'email per aggiungere una password allo stesso account.
+- La sessione di Agendly resta salvata in questo browser finché non premi "Scollega".
