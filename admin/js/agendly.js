@@ -182,6 +182,8 @@ export async function createAgendlyItem(input) {
     date: input.date, time, timezone: TZ, startAt: ts(startAt), category: 'lavoro', priority: input.priority || 'media',
     status: 'da_fare', reminderMinutes: minutes, remindAt: ts(remindAt), recurrence: 'none', anchorDate: input.date,
     endDate: null, endTime, endAt: ts(endAt), completedAt: null, createdAt: ts(now), updatedAt: ts(now),
+    // Origine: Agendly manda l'avviso urgente anche sul telefono di chi lo crea da qui.
+    source: 'framelab',
   };
   if (agenda) {
     data.createdBy = session.uid;
