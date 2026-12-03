@@ -4,7 +4,7 @@ import { firebaseConfig } from './config.js';
 import { getToken, signOut } from './auth.js';
 import { uid } from './ui.js';
 
-export const COLLECTIONS = ['clients', 'quotes', 'projects', 'maintenances', 'invoices', 'deadlines', 'appointments', 'settings'];
+export const COLLECTIONS = ['clients', 'quotes', 'projects', 'maintenances', 'invoices', 'deadlines', 'appointments', 'expenses', 'settings'];
 
 /* ---------- Firestore value encoding ---------- */
 function enc(v) {

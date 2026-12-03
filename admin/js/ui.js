@@ -125,7 +125,7 @@ export function fieldHtml(f, value) {
       break;
     case 'select': {
       const opts = (typeof f.options === 'function' ? f.options() : f.options) || [];
-      input = `<select id="${id}" name="${f.k}"${req}>${f.required ? '' : '<option value="">—</option>'}${opts
+      input = `<select id="${id}" name="${f.k}"${req}>${f.required ? '' : '<option value="">-</option>'}${opts
         .map(([ov, ol]) => `<option value="${esc(ov)}"${String(ov) === String(v) ? ' selected' : ''}>${esc(ol)}</option>`)
         .join('')}</select>`;
       break;

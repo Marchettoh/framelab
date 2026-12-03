@@ -18,7 +18,7 @@ service cloud.firestore {
 
     match /{collection}/{docId} {
       allow read, write: if isAdmin()
-        && collection in ['clients', 'quotes', 'projects', 'maintenances', 'invoices', 'deadlines', 'appointments', 'settings'];
+        && collection in ['clients', 'quotes', 'projects', 'maintenances', 'invoices', 'deadlines', 'appointments', 'expenses', 'settings'];
     }
   }
 }

@@ -1,5 +1,5 @@
 /* =========================================================
-   FRAME LAB — Area riservata (gestionale)
+   FRAME LAB - Area riservata (gestionale)
    Stessi token, font e linguaggio del sito pubblico.
    Animazioni solo transform/opacity, ferme con "movimento ridotto".
    ========================================================= */
@@ -533,7 +533,7 @@ a.kpi:hover { transform: translateY(-3px); border-color: rgba(124, 58, 237, .4);
 .f--full { grid-column: 1 / -1; }
 .f-label { font-size: .8rem; font-weight: 700; color: var(--ink-2); }
 .f-label i { color: var(--violet); font-style: normal; }
-.f input, .f select, .f textarea, .items input, .items textarea, .totals input, .pick select {
+.f input, .f select, .f textarea, .items input, .items textarea, .totals input, .totals select, .pick select {
   width: 100%; min-height: 42px; padding: .55rem .8rem; border-radius: 10px; border: 1px solid var(--line-light); background: var(--white);
   transition: border-color .2s, box-shadow .2s;
 }
@@ -561,7 +561,10 @@ a.kpi:hover { transform: translateY(-3px); border-color: rgba(124, 58, 237, .4);
 .totals { display: grid; gap: .45rem; width: min(380px, 100%); margin: 1rem 0 0 auto; padding-top: 1rem; border-top: 1px solid var(--line-light); }
 .tot-row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; font-variant-numeric: tabular-nums; }
 .tot-row span { color: var(--ink-2); font-weight: 600; font-size: .9rem; }
-.tot-row input { width: 120px; min-height: 36px; text-align: right; }
+.tot-row input, .tot-row select { width: 120px; min-height: 36px; text-align: right; }
+.tot-row select { width: 220px; text-align: left; }
+.tot-check input { width: 20px; min-height: 20px; accent-color: var(--violet); }
+.tot-note { margin: 0; color: var(--ink-3); font-size: .78rem; text-align: right; }
 .tot-row--grand { margin-top: .3rem; padding: .8rem 1rem; border-radius: 12px; background: var(--navy); color: var(--white); }
 .tot-row--grand span { color: var(--violet-light); }
 .tot-row--grand b { font-size: 1.35rem; letter-spacing: -.02em; }
@@ -621,7 +624,39 @@ a.kpi:hover { transform: translateY(-3px); border-color: rgba(124, 58, 237, .4);
 .doc-sec h2 { font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; color: var(--violet-strong); margin-bottom: .4rem; }
 .doc-sign { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; margin-top: 3rem; }
 .sign-line { display: block; height: 48px; border-bottom: 1px solid var(--ink-3); }
+.doc-legal { margin: .9rem 0 0 auto; max-width: 420px; color: var(--ink-2); font-size: .78rem; text-align: right; }
 .doc-foot { margin-top: 2.5rem; text-align: center; color: var(--ink-3); font-size: .75rem; letter-spacing: .06em; }
+
+/* ---------- Conti e imposte ---------- */
+.chart--io .col-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; align-items: end; height: 100%; }
+.col-bar--out { background: linear-gradient(180deg, #CBD5E1, #64748B); }
+.chart--io .col:last-child .col-bar { box-shadow: none; }
+.chart--io .col:last-child .col-bar:not(.col-bar--out) { background: linear-gradient(180deg, var(--violet-light), var(--violet)); }
+.lg { display: inline-block; width: 10px; height: 10px; margin: 0 .3rem 0 .7rem; border-radius: 3px; vertical-align: -1px; }
+.lg--in { background: var(--violet); }
+.lg--out { background: #64748B; }
+.cat-list { display: grid; gap: .8rem; margin: 0; padding: 0; list-style: none; }
+.cat-top { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: .35rem; font-size: .9rem; font-variant-numeric: tabular-nums; }
+.cat-top span { color: var(--ink-2); }
+.calc { display: grid; gap: .1rem; margin: 0; font-variant-numeric: tabular-nums; }
+.calc div { display: flex; justify-content: space-between; gap: 1rem; padding: .5rem 0; border-bottom: 1px dashed var(--line-light); }
+.calc dt { color: var(--ink-2); }
+.calc dd { margin: 0; font-weight: 700; }
+.calc-tot { border-bottom: 0 !important; }
+.calc-tot dt { color: var(--ink); font-weight: 700; }
+.calc-tot dd { color: var(--violet-strong); font-size: 1.1rem; }
+.limit { margin-top: 1.2rem; padding: 1rem; border-radius: 14px; background: var(--paper); }
+.limit .bar { margin-bottom: .5rem; }
+.calc-note { margin: 1rem 0 0; font-size: .85rem; }
+.row-acts { display: inline-flex; gap: .8rem; white-space: nowrap; }
+.f24-amt { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.f24 .ag-acts { align-items: center; }
+.f24-next { margin-top: 1rem; }
+.f24-next summary { cursor: pointer; color: var(--violet-strong); font-weight: 700; font-size: .9rem; }
+.rules-list { display: grid; gap: .7rem; margin: 0 0 1rem; padding: 0; list-style: none; }
+.rules-list li { position: relative; padding-left: 1.2rem; color: var(--ink-2); line-height: 1.55; }
+.rules-list li::before { content: ""; position: absolute; left: 0; top: .6em; width: 7px; height: 7px; border-radius: 2px; background: var(--violet); transform: rotate(45deg); }
+.rules-list b { color: var(--ink); }
 
 @media print {
   @page { size: A4; margin: 14mm; }

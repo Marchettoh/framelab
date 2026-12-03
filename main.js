@@ -723,7 +723,7 @@
       if (copy) parts.push('testi scritti da voi per ' + copy + (copy === 1 ? ' pagina' : ' pagine'));
       parts.push('manutenzione ' + cr.getAttribute('data-name') + ' (' + monthly + ' €/mese)');
       var msg = 'Ciao Frame Lab, vorrei un preventivo per un sito: ' + parts.join(', ') +
-        '. Stima dal vostro calcolatore: ' + (pk.hasAttribute('data-from') ? 'da ' : '') + euro(total) + ' € + IVA il primo anno.';
+        '. Stima dal vostro calcolatore: ' + (pk.hasAttribute('data-from') ? 'da ' : '') + euro(total) + ' € il primo anno (senza IVA, regime forfettario).';
       out.wa.href = 'https://wa.me/393755206422?text=' + encodeURIComponent(msg);
       out.mail.href = 'mailto:info@framelabweb.it?subject=' + encodeURIComponent('Preventivo sito web') + '&body=' + encodeURIComponent(msg);
     }

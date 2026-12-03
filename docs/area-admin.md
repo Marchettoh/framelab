@@ -1,4 +1,4 @@
-# Area riservata (gestionale) — /admin/
+# Area riservata (gestionale) - /admin/
 
 Gestionale interno di Frame Lab: clienti, preventivi, lavori, manutenzioni, fatture e incassi, scadenze, impostazioni.
 Si apre da **www.framelabweb.it/admin/** oppure cliccando il badge **"Verona"** (pallino verde) in cima alla home.
@@ -32,7 +32,8 @@ Finché `config.js` è vuoto, aprendo `/admin/` da **localhost** compare "Entra 
 
 - **Fatture**: è un registro per seguire numeri, scadenze e incassi. La fattura elettronica va emessa e inviata allo SdI con il software di fatturazione.
 - **Preventivi**: "Anteprima e PDF" apre il documento impaginato; "Stampa o salva PDF" usa la stampa del browser (scegli "Salva come PDF"). P.IVA, PEC e IBAN dello studio si inseriscono in Impostazioni: finché mancano, sul PDF compare un avviso rosso.
-- **Listino** precaricato con i prezzi approvati il 2026-12-01 (IVA esclusa), modificabile in Impostazioni.
+- **Listino** precaricato con i prezzi approvati il 2026-12-01 (senza IVA, regime forfettario), modificabile in Impostazioni.
+- **Regime fiscale** in Impostazioni: forfettario di default (niente IVA, dicitura "art. 1, commi 54-89, Legge 190/2014" sul PDF, marca da bollo da 2 € sopra 77,47 € addebitabile al cliente). Si può passare all'ordinario: vale per i nuovi documenti, quelli vecchi restano col loro regime.
 - **Copia di sicurezza**: Impostazioni → "Scarica i dati" salva tutto in un file JSON; "Importa da file" lo ripristina.
 - Sessione: senza "Ricordami" si chiude con la scheda del browser.
 
@@ -47,3 +48,11 @@ In **Impostazioni → Collega Agendly** si entra con l'account di Agendly (proge
 - Valgono le regole di Agendly: il gestionale può fare solo ciò che quell'account può fare nell'app.
 - Se in Agendly entri con Google, "Crea una password" invia l'email per aggiungere una password allo stesso account.
 - La sessione di Agendly resta salvata in questo browser finché non premi "Scollega".
+
+## Conti e imposte
+
+- Pagina **06 Conti e imposte**: entrate (fatture pagate, principio di cassa), uscite (nuova collezione `expenses`), grafico mese per mese, uscite per categoria, netto stimato e percentuale da accantonare.
+- Stima delle imposte del regime forfettario: incassi × coefficiente (67% software) meno contributi INPS versati, aliquota 5% (primi 5 anni) o 15%; contributi Gestione Separata 26,07% oppure artigiani/commercianti (minimale e aliquota da inserire, riduzione 35%).
+- Calendario F24 con codici: imposta 1792/1790/1791 (30 giugno, 30 novembre, metodo storico, soglie 51,65 € e 257,52 €), INPS saldo e acconti, bollo fatture elettroniche 2521-2524. Le date di sabato/domenica slittano al lunedì. "Segna pagato" registra l'F24 tra le uscite. Gli F24 compaiono anche in Scadenze.
+- Tutti i parametri sono modificabili da "Parametri fiscali". Sono stime da far verificare al commercialista.
+- **Regole Firestore**: la collezione `expenses` è nuova, quindi va ripubblicato `admin/firestore.rules` (Firebase console > Firestore > Regole).

@@ -7,6 +7,7 @@ import {
   applyVars, toast, confirmDialog, formDialog, fieldHtml, readForm, uid,
 } from './ui.js';
 import * as AG from './agendly.js';
+import * as F from './finance.js';
 
 /* =========================================================
    Shared bits
@@ -81,9 +82,9 @@ function actions(view, map) {
   });
 }
 
-const clientLink = (id) => (db.get('clients', id) ? `<a class="lnk" href="#/clienti/${esc(id)}">${esc(M.clientName(id))}</a>` : '<span class="muted">—</span>');
+const clientLink = (id) => (db.get('clients', id) ? `<a class="lnk" href="#/clienti/${esc(id)}">${esc(M.clientName(id))}</a>` : '<span class="muted">-</span>');
 const due = (date) => {
-  if (!date) return '<span class="muted">—</span>';
+  if (!date) return '<span class="muted">-</span>';
   const n = daysBetween(today(), date);
   const cls = n < 0 ? 'due due--late' : n <= 7 ? 'due due--soon' : 'due';
   return `<span class="${cls}">${fdate(date)}<small>${relDays(date)}</small></span>`;
@@ -129,10 +130,13 @@ async function newMaintenance(defaults = {}) {
 }
 async function editInvoice(id, defaults = {}) {
   if (!needClients()) return;
-  const inv = id ? db.get('invoices', id) : { number: M.nextNumber('invoices', 'FT'), dueDate: addDays(today(), M.settings().invoiceDueDays), ...defaults };
+  const s = M.settings();
+  const inv = id ? db.get('invoices', id) : { number: M.nextNumber('invoices', 'FT'), dueDate: addDays(today(), s.invoiceDueDays), regime: s.taxRegime, stampCharge: s.stampCharge, ...defaults };
+  const f = M.fiscal(inv);
+  const fields = M.invoiceFields(inv);
   const data = await formDialog({
-    title: id ? `Fattura ${inv.number}` : 'Nuova fattura', fields: M.invoiceFields(), data: inv,
-    extra: '<p class="f-note">Questo è il registro per seguire incassi e scadenze. La fattura elettronica va emessa e inviata allo SdI con il tuo software di fatturazione.</p>',
+    title: id ? `Fattura ${inv.number}` : 'Nuova fattura', fields, data: inv,
+    extra: `<p class="f-note">Questo è il registro per seguire incassi e scadenze. La fattura elettronica va emessa e inviata allo SdI con il tuo software di fatturazione.${f.forf ? ` Regime forfettario: niente IVA, e sopra ${eur(M.STAMP_THRESHOLD)} va la marca da bollo da 2 €${f.stampCharge ? ', che qui viene addebitata al cliente' : ''}. Dicitura da riportare: "${esc(f.note)}"` : ''}</p>`,
   });
   if (!data) return;
   if (data.status === 'pagata' && !data.paidDate) data.paidDate = today();
@@ -301,9 +305,9 @@ function clientsList() {
     + `<div class="toolbar">${chips('status', [['all', 'Tutti', all.length], ['attivo', 'Attivi', count('attivo')], ['lead', 'Contatti', count('lead')], ['inattivo', 'Inattivi', count('inattivo')]], st)}${searchBox('clients', 'Cerca per nome, città, P.IVA…')}</div>`
     + table([
       { label: 'Cliente', get: (c) => `<b class="cell-title">${esc(c.name)}</b><small class="cell-sub">${esc([c.contact, c.city].filter(Boolean).join(' · '))}</small>` },
-      { label: 'Contatti', get: (c) => `${c.email ? `<a class="lnk" href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : ''}${c.phone ? `<small class="cell-sub">${esc(c.phone)}</small>` : ''}` || '—' },
+      { label: 'Contatti', get: (c) => `${c.email ? `<a class="lnk" href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : ''}${c.phone ? `<small class="cell-sub">${esc(c.phone)}</small>` : ''}` || '-' },
       { label: 'Stato', get: (c) => pill('client', c.status) },
-      { label: 'Canone', cls: 'num', get: (c) => (mrr(c.id) ? `${eur0(mrr(c.id))}/mese` : '<span class="muted">—</span>') },
+      { label: 'Canone', cls: 'num', get: (c) => (mrr(c.id) ? `${eur0(mrr(c.id))}/mese` : '<span class="muted">-</span>') },
       { label: 'Incassato', cls: 'num', get: (c) => eur0(billed(c.id)) },
     ], rows, { rowHref: (c) => `#/clienti/${c.id}`, emptyText: all.length ? 'Nessun cliente con questo filtro.' : 'Ancora nessun cliente. Aggiungi il primo.' });
 }
@@ -336,7 +340,7 @@ function clientDetail(view, { id }) {
     })
     + `<section class="kpis kpis--3">
         <div class="kpi"><span class="kpi-label">Incassato</span><strong class="kpi-value">${eur0(paid)}</strong><span class="kpi-sub">imponibile</span></div>
-        <div class="kpi ${open ? 'kpi--warn' : ''}"><span class="kpi-label">Da incassare</span><strong class="kpi-value">${eur0(open)}</strong><span class="kpi-sub">IVA inclusa</span></div>
+        <div class="kpi ${open ? 'kpi--warn' : ''}"><span class="kpi-label">Da incassare</span><strong class="kpi-value">${eur0(open)}</strong><span class="kpi-sub">${M.isForfettario() ? 'totale da ricevere' : 'IVA inclusa'}</span></div>
         <div class="kpi kpi--accent"><span class="kpi-label">Canone</span><strong class="kpi-value">${eur0(maint.filter((m) => m.status === 'attivo').reduce((a, m) => a + M.maintenanceFee(m), 0))}</strong><span class="kpi-sub">al mese</span></div>
       </section>
       <div class="detail-grid">
@@ -399,9 +403,9 @@ function quotesList() {
     + `<div class="toolbar">${chips('status', [['all', 'Tutti', all.length], ...M.STATUS.quote.map(([v, l]) => [v, l, n(v)])], st)}${searchBox('quotes', 'Cerca numero, cliente, oggetto…')}</div>`
     + table([
       { label: 'Numero', get: (q) => `<b class="cell-title mono">${esc(q.number)}</b><small class="cell-sub">${fdate(q.date)}</small>` },
-      { label: 'Oggetto', get: (q) => `${esc(q.title || '—')}<small class="cell-sub">${esc(M.clientName(q.clientId))}</small>` },
+      { label: 'Oggetto', get: (q) => `${esc(q.title || '-')}<small class="cell-sub">${esc(M.clientName(q.clientId))}</small>` },
       { label: 'Stato', get: (q) => pill('quote', eff(q)) },
-      { label: 'Valido fino al', get: (q) => (eff(q) === 'inviato' ? due(q.validUntil) : `<span class="muted">${fdate(q.validUntil) || '—'}</span>`) },
+      { label: 'Valido fino al', get: (q) => (eff(q) === 'inviato' ? due(q.validUntil) : `<span class="muted">${fdate(q.validUntil) || '-'}</span>`) },
       { label: 'Imponibile', cls: 'num', get: (q) => `<b>${eur(M.quoteTotals(q).taxable)}</b>` },
     ], rows, { rowHref: (q) => `#/preventivi/${q.id}`, emptyText: all.length ? 'Nessun preventivo con questo filtro.' : 'Ancora nessun preventivo.' });
 }
@@ -421,7 +425,7 @@ function quoteEditor(view, { id }) {
       draft = {
         number: M.nextNumber('quotes', 'PREV'), clientId: params.get('cliente') || '', title: '', kind: 'Sito web',
         date: today(), validUntil: addDays(today(), s.quoteValidityDays), status: 'bozza',
-        items: [], discount: 0, vatRate: s.vatRate, paymentTerms: s.paymentTerms, notes: s.quoteNotes,
+        items: [], discount: 0, regime: s.taxRegime, vatRate: s.vatRate, stampCharge: s.stampCharge, paymentTerms: s.paymentTerms, notes: s.quoteNotes,
       };
     } else if (params.get('cliente')) draft.clientId = params.get('cliente');
   } else {
@@ -468,8 +472,12 @@ function quoteEditor(view, { id }) {
         <div class="totals">
           <label class="tot-row"><span>Sconto (€)</span><input type="number" step="0.01" min="0" id="discount" value="${esc(q.discount || 0)}"></label>
           <div class="tot-row"><span>Imponibile</span><b id="tTaxable">${eur(t.taxable)}</b></div>
-          <label class="tot-row"><span>IVA %</span><input type="number" step="1" min="0" max="100" id="vatRate" value="${esc(q.vatRate ?? 22)}"></label>
-          <div class="tot-row"><span>IVA</span><b id="tVat">${eur(t.vat)}</b></div>
+          <label class="tot-row"><span>Regime</span><select id="regime">${M.TAX_REGIMES.map(([v, l]) => `<option value="${v}"${v === M.fiscal(q).regime ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
+          ${t.forf ? `<label class="tot-row tot-check"><span>Bollo a carico del cliente</span><input type="checkbox" id="stampCharge"${M.fiscal(q).stampCharge ? ' checked' : ''}></label>
+          <div class="tot-row"><span>Marca da bollo</span><b id="tStamp">${stampText(t)}</b></div>
+          <p class="tot-note">Senza IVA, regime forfettario. Il bollo da 2 € serve sopra ${eur(M.STAMP_THRESHOLD)}.</p>`
+          : `<label class="tot-row"><span>IVA %</span><input type="number" step="1" min="0" max="100" id="vatRate" value="${esc(q.vatRate ?? 22)}"></label>
+          <div class="tot-row"><span>IVA</span><b id="tVat">${eur(t.vat)}</b></div>`}
           <div class="tot-row tot-row--grand"><span>Totale</span><b id="tTotal">${eur(t.total)}</b></div>
         </div>
       </section>
@@ -488,6 +496,10 @@ function quoteEditor(view, { id }) {
       </section>
     </form>`;
 }
+function stampText(t) {
+  if (!t.stampDue) return 'non serve';
+  return t.stamp ? eur(t.stamp) : 'a carico tuo';
+}
 function bindQuote(view, { id }) {
   if (!draft) {
     actions(view, { newClientQ: async () => { const c = await newClient(); if (c) { draft = null; location.hash = `#/preventivi/nuovo?cliente=${c.id}`; render(); } } });
@@ -499,7 +511,8 @@ function bindQuote(view, { id }) {
   const sync = () => {
     for (const k of headFields) if (form.elements[k]) q[k] = form.elements[k].value;
     q.discount = Number($('#discount', view).value) || 0;
-    q.vatRate = Number($('#vatRate', view).value);
+    if ($('#vatRate', view)) q.vatRate = Number($('#vatRate', view).value);
+    if ($('#stampCharge', view)) q.stampCharge = $('#stampCharge', view).checked;
     $$('.item', view).forEach((row) => {
       const it = q.items[Number(row.dataset.row)];
       it.desc = row.querySelector('[data-k=desc]').value;
@@ -509,10 +522,12 @@ function bindQuote(view, { id }) {
     const t = M.quoteTotals(q);
     $$('.item', view).forEach((row, i) => { row.querySelector('[data-total]').textContent = eur(t.lines[i]); });
     $('#tTaxable', view).textContent = eur(t.taxable);
-    $('#tVat', view).textContent = eur(t.vat);
+    if ($('#tVat', view)) $('#tVat', view).textContent = eur(t.vat);
+    if ($('#tStamp', view)) $('#tStamp', view).textContent = stampText(t);
     $('#tTotal', view).textContent = eur(t.total);
   };
   form.addEventListener('input', sync);
+  $('#regime', view).addEventListener('change', (e) => { sync(); q.regime = e.target.value; render(); });
   form.addEventListener('submit', (e) => e.preventDefault());
   $$('textarea[data-k=desc]', view).forEach(autoGrow);
   view.addEventListener('input', (e) => { if (e.target.matches('textarea[data-k=desc]')) autoGrow(e.target); });
@@ -577,11 +592,12 @@ function quotePrint(view, { id }) {
       <tbody>${(q.items || []).map((it, i) => `<tr><td>${esc(it.desc).replace(/\n/g, '<br>')}</td><td class="num">${esc(it.qty)}</td><td class="num">${eur(it.price)}</td><td class="num">${eur(t.lines[i])}</td></tr>`).join('')}</tbody>
     </table>
     <div class="doc-totals">
-      ${t.discount ? `<div><span>Subtotale</span><b>${eur(t.subtotal)}</b></div><div><span>Sconto</span><b>− ${eur(t.discount)}</b></div>` : ''}
+      ${t.discount ? `<div><span>Subtotale</span><b>${eur(t.subtotal)}</b></div><div><span>Sconto</span><b>- ${eur(t.discount)}</b></div>` : ''}
       <div><span>Imponibile</span><b>${eur(t.taxable)}</b></div>
-      <div><span>IVA ${esc(t.rate)}%</span><b>${eur(t.vat)}</b></div>
+      ${t.forf ? (t.stamp ? `<div><span>Marca da bollo</span><b>${eur(t.stamp)}</b></div>` : '') : `<div><span>IVA ${esc(t.rate)}%</span><b>${eur(t.vat)}</b></div>`}
       <div class="doc-grand"><span>Totale</span><b>${eur(t.total)}</b></div>
     </div>
+    ${t.forf ? `<p class="doc-legal">${esc(t.note)}${t.stampDue ? ' Imposta di bollo da 2 € assolta in modo virtuale sulla fattura.' : ''}</p>` : ''}
     ${q.paymentTerms ? `<section class="doc-sec"><h2>Pagamento</h2><p>${esc(q.paymentTerms)}</p>${s.iban ? `<p>IBAN ${esc(s.iban)}</p>` : ''}</section>` : ''}
     ${q.notes ? `<section class="doc-sec"><h2>Note</h2><p>${esc(q.notes).replace(/\n/g, '<br>')}</p></section>` : ''}
     <footer class="doc-sign"><div><p class="doc-kicker">Per Frame Lab</p><span class="sign-line"></span></div><div><p class="doc-kicker">Per accettazione</p><span class="sign-line"></span></div></footer>
@@ -642,9 +658,9 @@ function projectDetail(view, { id }) {
           <label class="pg-range"><span class="sr-only">Avanzamento</span><input type="range" min="0" max="100" step="5" value="${Number(p.progress) || 0}" id="progress"></label></div>
         ${bar(p.progress, 'bar--big')}
         <dl class="dl dl--inline">
-          <div><dt>Inizio</dt><dd>${fdate(p.startDate) || '—'}</dd></div>
-          <div><dt>Consegna prevista</dt><dd>${p.dueDate ? due(p.dueDate) : '—'}</dd></div>
-          <div><dt>Importo</dt><dd>${p.amount ? eur(p.amount) : '—'}</dd></div>
+          <div><dt>Inizio</dt><dd>${fdate(p.startDate) || '-'}</dd></div>
+          <div><dt>Consegna prevista</dt><dd>${p.dueDate ? due(p.dueDate) : '-'}</dd></div>
+          <div><dt>Importo</dt><dd>${p.amount ? eur(p.amount) : '-'}</dd></div>
           <div><dt>Incassato</dt><dd>${eur(paid)}</dd></div>
           ${p.url ? `<div><dt>Online</dt><dd><a class="lnk" href="${esc(/^https?:\/\//.test(p.url) ? p.url : `https://${p.url}`)}" target="_blank" rel="noopener noreferrer">${esc(p.url)}</a></dd></div>` : ''}
           ${p.repo ? `<div><dt>Repository</dt><dd>${esc(p.repo)}</dd></div>` : ''}
@@ -682,7 +698,7 @@ function bindProject(view, { id }) {
   const upd = async (patch, msg) => { await db.save('projects', { ...p(), ...patch }); if (msg) toast(msg); render(); };
   const trancheFields = [
     { k: 'label', label: 'Descrizione', required: true, full: true },
-    { k: 'amount', label: 'Importo (IVA esclusa)', type: 'money', required: true },
+    { k: 'amount', label: M.netLabel('Importo'), type: 'money', required: true },
     { k: 'dueDate', label: 'Scadenza', type: 'date' },
     { k: 'paid', label: 'Pagata', type: 'checkbox' },
   ];
@@ -777,15 +793,15 @@ function maintDetail(view, { id }) {
     + `<section class="kpis kpis--3">
         <div class="kpi kpi--accent"><span class="kpi-label">Canone</span><strong class="kpi-value">${eur(fee)}<small>/mese</small></strong><span class="kpi-sub">fattura ${esc(m.billing)}: ${eur(fee * months)}</span></div>
         <div class="kpi ${plan.minutes && used > plan.minutes ? 'kpi--warn' : ''}"><span class="kpi-label">Modifiche questo mese</span><strong class="kpi-value">${fmtMin(used)}</strong><span class="kpi-sub">${plan.minutes ? `incluse ${fmtMin(plan.minutes)}${used > plan.minutes ? ` · extra ${fmtMin(used - plan.minutes)} (${eur(Math.ceil((used - plan.minutes) / 60 * 2) / 2 * 45)})` : ''}` : 'nessun monte ore incluso'}</span>${plan.minutes ? bar(used / plan.minutes * 100, used > plan.minutes ? 'bar--over' : '') : ''}</div>
-        <div class="kpi"><span class="kpi-label">Prossimo rinnovo</span><strong class="kpi-value kpi-value--sm">${fdate(M.maintenanceRenewal(m)) || '—'}</strong><span class="kpi-sub">dal ${fdate(m.startDate)} · minimo ${esc(m.minMonths || 12)} mesi</span></div>
+        <div class="kpi"><span class="kpi-label">Prossimo rinnovo</span><strong class="kpi-value kpi-value--sm">${fdate(M.maintenanceRenewal(m)) || '-'}</strong><span class="kpi-sub">dal ${fdate(m.startDate)} · minimo ${esc(m.minMonths || 12)} mesi</span></div>
       </section>
       <div class="detail-grid">
         <section class="card"><div class="card-head"><h2>Dettagli</h2></div>
           <dl class="dl">
-            <div><dt>Sito</dt><dd>${esc(m.siteUrl || '—')}</dd></div>
-            <div><dt>Dominio</dt><dd>${esc(m.domain || '—')}</dd></div>
-            <div><dt>Scadenza dominio</dt><dd>${m.domainExpiry ? due(m.domainExpiry) : '—'}</dd></div>
-            <div><dt>Hosting</dt><dd>${esc(m.hosting || '—')}</dd></div>
+            <div><dt>Sito</dt><dd>${esc(m.siteUrl || '-')}</dd></div>
+            <div><dt>Dominio</dt><dd>${esc(m.domain || '-')}</dd></div>
+            <div><dt>Scadenza dominio</dt><dd>${m.domainExpiry ? due(m.domainExpiry) : '-'}</dd></div>
+            <div><dt>Hosting</dt><dd>${esc(m.hosting || '-')}</dd></div>
             <div><dt>Incluso</dt><dd>${m.plan === 'plus' ? 'Hosting, SSL, backup, aggiornamenti, 2 h di modifiche al mese, report, assistenza entro 24 h, dominio ed email' : m.plan === 'base' ? 'Hosting, SSL, backup, aggiornamenti, 30 min di modifiche al mese' : 'Personalizzato'}</dd></div>
           </dl>
           ${m.notes ? `<p class="notes">${esc(m.notes)}</p>` : ''}
@@ -852,8 +868,8 @@ function invoicesList() {
       { label: 'Numero', get: (i) => `<b class="cell-title mono">${esc(i.number)}</b><small class="cell-sub">${fdate(i.date)}</small>` },
       { label: 'Cliente e descrizione', get: (i) => `${esc(M.clientName(i.clientId))}<small class="cell-sub">${esc(i.description || '')}</small>` },
       { label: 'Stato', get: (i) => (M.invoiceOverdue(i) ? tag('Scaduta', 'bad') : pill('invoice', i.status)) },
-      { label: 'Scadenza', get: (i) => (i.status === 'pagata' ? `<small class="cell-sub">pagata il ${fdate(i.paidDate)}</small>` : i.status === 'emessa' ? due(i.dueDate) : `<span class="muted">${fdate(i.dueDate) || '—'}</span>`) },
-      { label: 'Totale', cls: 'num', get: (i) => `<b>${eur(M.invoiceTotal(i))}</b><small class="cell-sub">${eur(i.amount)} + IVA</small>` },
+      { label: 'Scadenza', get: (i) => (i.status === 'pagata' ? `<small class="cell-sub">pagata il ${fdate(i.paidDate)}</small>` : i.status === 'emessa' ? due(i.dueDate) : `<span class="muted">${fdate(i.dueDate) || '-'}</span>`) },
+      { label: 'Totale', cls: 'num', get: (i) => `<b>${eur(M.invoiceTotal(i))}</b><small class="cell-sub">${M.fiscal(i).forf ? (M.invoiceTotal(i) > (Number(i.amount) || 0) ? `${eur(i.amount)} + bollo` : 'senza IVA') : `${eur(i.amount)} + IVA`}</small>` },
       { label: '', cls: 'act', get: (i) => (i.status === 'emessa' ? `<button class="btn-text" data-act="paid" data-id="${i.id}">Pagata</button>` : i.status === 'da-emettere' ? `<button class="btn-text" data-act="issued" data-id="${i.id}">Emessa</button>` : '') },
     ], rows, { rowHref: (i) => `#/fatture/${i.id}`, emptyText: all.length ? 'Nessuna fattura con questo filtro.' : 'Ancora nessuna fattura.' });
 }
@@ -889,10 +905,10 @@ function deadlines() {
       <span class="ag-date"><b>${e.date.slice(8, 10)}</b>${esc(new Date(e.date).toLocaleDateString('it-IT', { weekday: 'short' }))}</span>
       <span class="ag-body">${extLink(e)}<small>${e.src === 'agendly' ? `${agTag} ` : `${esc(e.kind)} · `}${e.time ? `${esc(e.time)} · ` : ''}${e.clientId ? `${esc(M.clientName(e.clientId))} · ` : ''}${relDays(e.date)}${e.amount ? ` · ${eur(e.amount)}` : ''}</small></span>
       ${e.src === 'deadline' ? `<span class="ag-acts"><button class="btn-text" data-act="done" data-id="${e.id}">${e.done ? 'Riapri' : 'Fatto'}</button><button class="btn-text" data-act="edit" data-id="${e.id}">Modifica</button>${toAg(e)}</span>`
-        : e.src === 'agendly' ? '' : `<span class="ag-acts"><span class="ag-src">${esc({ invoice: 'da fattura', project: 'da lavoro', tranche: 'da lavoro', maintenance: 'da contratto', domain: 'da contratto', quote: 'da preventivo' }[e.src] || '')}</span>${toAg(e)}</span>`}
+        : e.src === 'agendly' ? '' : `<span class="ag-acts"><span class="ag-src">${esc({ invoice: 'da fattura', project: 'da lavoro', tranche: 'da lavoro', maintenance: 'da contratto', domain: 'da contratto', quote: 'da preventivo', f24: 'da imposte' }[e.src] || '')}</span>${toAg(e)}</span>`}
     </li>`;
   const toAg = (e) => (e.date >= today() && !e.done ? `<button class="btn-text" data-act="toAg" data-date="${esc(e.date)}" data-title="${esc(e.title)}" data-client="${esc(e.clientId || '')}">→ Agendly</button>` : '');
-  return head({ kicker: ['06', 'Agenda'], title: 'Scadenze', lead: `Consegne, rate, fatture, rinnovi e domini raccolti in automatico, le scadenze che aggiungi tu${AG.agendlySession() ? ' e i tuoi impegni di Agendly' : ''}.`, actions: '<button class="btn btn-secondary" data-act="appt">Impegno in Agendly</button><button class="btn" data-act="new">Nuova scadenza</button>' })
+  return head({ kicker: ['07', 'Agenda'], title: 'Scadenze', lead: `Consegne, rate, fatture, rinnovi e domini raccolti in automatico, le scadenze che aggiungi tu${AG.agendlySession() ? ' e i tuoi impegni di Agendly' : ''}.`, actions: '<button class="btn btn-secondary" data-act="appt">Impegno in Agendly</button><button class="btn" data-act="new">Nuova scadenza</button>' })
     + (AG.agendlySession() ? (AG.agendlyState().error ? `<p class="f-note">${esc(AG.agendlyState().error)}</p>` : '') : '<p class="f-note">Collega Agendly in <a class="lnk" href="#/impostazioni">Impostazioni</a> per vedere qui anche i tuoi appuntamenti e fissarne di nuovi con la notifica.</p>')
     + `<div class="toolbar">${chips('show', [['todo', 'Da fare'], ['all', 'Tutte']], show)}</div>`
     + (late.length ? `<section class="card card--late"><div class="card-head"><h2>In ritardo</h2><span class="card-meta">${late.length}</span></div><ul class="agenda" role="list">${late.map(row).join('')}</ul></section>` : '')
@@ -911,6 +927,152 @@ function bindDeadlines(view) {
 }
 
 /* =========================================================
+   Conti e imposte
+   ========================================================= */
+async function editExpense(id, defaults = {}) {
+  const ex = id ? db.get('expenses', id) : { ...defaults };
+  const data = await formDialog({
+    title: id ? 'Modifica spesa' : 'Nuova spesa', fields: F.expenseFields(), data: ex,
+    extra: '<p class="f-note">In regime forfettario le spese non abbassano le tasse: le tasse si calcolano sugli incassi con il coefficiente. Fanno eccezione i contributi INPS versati, che si deducono.</p>',
+  });
+  if (!data) return;
+  await db.save('expenses', { ...ex, ...data });
+  toast('Spesa salvata');
+  render();
+}
+
+function conti() {
+  const ys = F.years();
+  const f = filters.conti || {};
+  const now = Number(today().slice(0, 4));
+  const y = Number(f.year) || now;
+  const sm = F.summary(y);
+  const tb = F.taxBreakdown(y);
+  const lim = F.limitInfo(y);
+  const p = F.taxParams();
+  const months = F.monthly(y);
+  const max = Math.max(...months.map((m) => Math.max(m.inc, m.out)), 1);
+  const cats = F.byCategory(y);
+  const catMax = Math.max(...cats.map((c) => c.value), 1);
+  const sched = F.schedule(y);
+  const nextSched = F.schedule(y + 1);
+  const expenses = db.all('expenses').filter((e) => (e.date || '').startsWith(String(y))).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  const incomes = db.all('invoices').filter((i) => i.status === 'pagata' && (i.paidDate || i.date || '').startsWith(String(y))).sort((a, b) => (b.paidDate || '').localeCompare(a.paidDate || ''));
+  const toPay = sched.filter((x) => !x.done).reduce((a, x) => a + x.amount, 0);
+  const kpi = (label, value, sub, tone = '') => `<div class="kpi ${tone}"><span class="kpi-label">${label}</span><strong class="kpi-value">${value}</strong><span class="kpi-sub">${sub}</span></div>`;
+  const pRow = (x) => `<li class="${x.done ? 'is-done' : ''} ${x.date < today() && !x.done ? 'is-late' : ''}">
+      <span class="ag-date"><b>${x.date.slice(8, 10)}</b>${esc(new Date(`${x.date}T12:00`).toLocaleDateString('it-IT', { month: 'short' }))}</span>
+      <span class="ag-body"><b>${esc(x.what)}</b><small>F24 · codice ${esc(x.code)} · ${x.done ? 'pagato' : relDays(x.date)}</small></span>
+      <span class="ag-acts"><b class="f24-amt">${eur(x.amount)}</b>${x.done ? tag('Pagato', 'ok') : `<button class="btn-text" data-act="payF24" data-key="${esc(x.key)}" data-y="${x.date.slice(0, 4)}">Segna pagato</button>`}</span>
+    </li>`;
+  const regimeWarn = !M.isForfettario() ? '<p class="f-note">Il regime fiscale in Impostazioni è ordinario: questa pagina calcola le imposte del forfettario.</p>' : '';
+
+  return head({
+    kicker: ['06', 'Amministrazione'], title: 'Conti e imposte',
+    lead: 'Entrate e uscite dell\'anno, quanto mettere da parte e quando pagare gli F24 del regime forfettario. Sono stime: falle controllare al commercialista.',
+    actions: '<button class="btn btn-secondary" data-act="params">Parametri fiscali</button><button class="btn" data-act="newExp">Nuova spesa</button>',
+  })
+  + regimeWarn
+  + `<div class="toolbar">${chips('year', ys.map((v) => [String(v), String(v)]), String(y))}</div>`
+  + `<section class="kpis kpis--6" aria-label="Numeri dell'anno">
+      ${kpi(`Entrate ${y}`, eur0(sm.rev), 'fatture incassate', 'kpi--accent')}
+      ${kpi(`Uscite ${y}`, eur0(sm.out), `di cui ${eur0(sm.costs)} spese di lavoro`)}
+      ${kpi('Saldo di cassa', eur0(sm.cash), 'entrate meno uscite pagate', sm.cash < 0 ? 'kpi--warn' : '')}
+      ${kpi('Tasse e contributi', eur0(sm.tax + sm.contrib), `imposta ${eur0(sm.tax)} · INPS ${eur0(sm.contrib)}`)}
+      ${kpi('Da mettere da parte', `${String(sm.reservePct).replace('.', ',')}%`, 'di ogni euro incassato')}
+      ${kpi('Netto stimato', eur0(sm.net), 'entrate meno spese, tasse e INPS', sm.net < 0 ? 'kpi--warn' : '')}
+    </section>`
+  + `<div class="dash-grid">
+    <section class="card chart-card" aria-labelledby="io-t">
+      <div class="card-head"><h2 id="io-t">Entrate e uscite ${y}</h2><span class="card-meta"><i class="lg lg--in"></i>entrate <i class="lg lg--out"></i>uscite</span></div>
+      ${sm.rev || sm.out ? `<div class="chart chart--io" role="img" aria-label="Entrate e uscite mese per mese">${months.map((m, i) => `<div class="col" data-i="${i}"><span class="col-pair"><span class="col-bar" data-h="${m.inc / max}"><b>${m.inc ? eur0(m.inc) : ''}</b></span><span class="col-bar col-bar--out" data-h="${m.out / max}"><b>${m.out ? eur0(m.out) : ''}</b></span></span><small>${esc(m.label)}</small></div>`).join('')}</div>`
+        : empty('Quando segni le fatture come pagate e registri le spese, qui vedi l\'andamento mese per mese.')}
+    </section>
+    <section class="card" aria-labelledby="ct-t">
+      <div class="card-head"><h2 id="ct-t">Uscite per categoria</h2><span class="card-meta">${eur0(sm.out)}</span></div>
+      ${cats.length ? `<ul class="cat-list" role="list">${cats.map((c) => `<li><span class="cat-top"><span>${esc(c.label)}</span><b>${eur(c.value)}</b></span>${bar(c.value / catMax * 100)}</li>`).join('')}</ul>`
+        : empty('Nessuna spesa registrata.', '<button class="btn btn-sm" data-act="newExp">Aggiungi una spesa</button>')}
+    </section>
+  </div>`
+  + `<div class="detail-grid detail-grid--even">
+    <section class="card" aria-labelledby="tx-t">
+      <div class="card-head"><h2 id="tx-t">Come si calcolano le tasse ${y}</h2><span class="card-meta">regime forfettario</span></div>
+      <dl class="calc">
+        <div><dt>Incassi dell'anno</dt><dd>${eur(tb.rev)}</dd></div>
+        <div><dt>× coefficiente ${tb.coeff}%</dt><dd>${eur(tb.gross)}</dd></div>
+        <div><dt>- contributi INPS versati nell'anno</dt><dd>${eur(tb.inps)}</dd></div>
+        <div><dt>Reddito imponibile</dt><dd>${eur(tb.taxable)}</dd></div>
+        <div class="calc-tot"><dt>Imposta sostitutiva ${tb.rate}%</dt><dd>${eur(tb.tax)}</dd></div>
+        <div class="calc-tot"><dt>Contributi INPS sul reddito ${y}</dt><dd>${eur(tb.contrib.total)}</dd></div>
+      </dl>
+      <div class="limit">
+        <span class="cat-top"><span>Limite del forfettario</span><b>${eur0(lim.rev)} su ${eur0(lim.limit)}</b></span>${bar(lim.pct, lim.over ? 'bar--over' : '')}
+        <small class="muted">${lim.out ? 'Oltre 100.000 € si esce dal forfettario subito, dalla fattura che supera la soglia.' : lim.over ? 'Superati gli 85.000 €: dall\'anno prossimo si passa al regime ordinario.' : `Mancano ${eur0(Math.max(0, lim.limit - lim.rev))} al limite di quest'anno.`}</small>
+      </div>
+      <p class="muted calc-note">Le spese non si scaricano: il coefficiente ${tb.coeff}% le considera già in modo forfettario. ${y === p.startYear ? 'Primo anno: non si pagano acconti, il conto arriva tutto a giugno dell\'anno dopo insieme al primo acconto.' : ''}</p>
+    </section>
+    <section class="card" aria-labelledby="f24-t">
+      <div class="card-head"><h2 id="f24-t">F24 da pagare nel ${y}</h2><span class="card-meta">${toPay ? `${eur0(toPay)} da pagare` : 'tutto pagato'}</span></div>
+      ${sched.length ? `<ul class="agenda f24" role="list">${sched.map(pRow).join('')}</ul>` : empty(`Nessun F24 previsto nel ${y} con i dati di oggi.`)}
+      ${nextSched.length && y >= now ? `<details class="f24-next"><summary>Anteprima ${y + 1}: ${eur0(nextSched.reduce((a, x) => a + x.amount, 0))}</summary><ul class="agenda f24" role="list">${nextSched.map(pRow).join('')}</ul></details>` : ''}
+    </section>
+  </div>`
+  + `<section class="card"><div class="card-head"><h2>Uscite ${y}</h2><span class="card-meta">${pl(expenses.length, 'spesa', 'spese')}</span></div>
+      ${table([
+        { label: 'Data', get: (e) => `<span class="mono">${fdate(e.date)}</span>` },
+        { label: 'Descrizione', get: (e) => `<b class="cell-title">${esc(e.description)}</b><small class="cell-sub">${esc(e.supplier || '')}</small>` },
+        { label: 'Categoria', get: (e) => tag(F.catLabel(e.category), F.FISCAL_CATS.includes(e.category) ? 'info' : 'muted') },
+        { label: 'Importo', cls: 'num', get: (e) => `<b>${eur(e.amount)}</b>` },
+        { label: '', cls: 'act', get: (e) => `<span class="row-acts"><button class="btn-text" data-act="editExp" data-id="${e.id}">Modifica</button><button class="btn-text" data-act="dupExp" data-id="${e.id}">Duplica</button><button class="btn-text btn-text--danger" data-act="delExp" data-id="${e.id}">Elimina</button></span>` },
+      ], expenses, { emptyText: `Nessuna spesa nel ${y}. Registra abbonamenti, hosting, attrezzatura e gli F24 pagati.` })}
+    </section>`
+  + `<section class="card"><div class="card-head"><h2>Entrate ${y}</h2><a class="lnk" href="#/fatture">Fatture</a></div>
+      ${table([
+        { label: 'Incassata il', get: (i) => `<span class="mono">${fdate(i.paidDate || i.date)}</span>` },
+        { label: 'Cliente e descrizione', get: (i) => `<b class="cell-title">${esc(M.clientName(i.clientId))}</b><small class="cell-sub">${esc(i.number || '')} · ${esc(i.description || '')}</small>` },
+        { label: 'Importo', cls: 'num', get: (i) => `<b>${eur(M.invoiceTotal(i))}</b>` },
+      ], incomes, { rowHref: () => '#/fatture', emptyText: 'Le entrate sono le fatture segnate come pagate: compaiono qui da sole.' })}
+    </section>`
+  + `<section class="card rules"><div class="card-head"><h2>Cosa prevede la legge, in breve</h2><span class="card-meta">regime forfettario, L. 190/2014</span></div>
+      <ul class="rules-list" role="list">
+        <li><b>Niente IVA</b> sulle fatture, con la dicitura dell'art. 1, commi 54-89, L. 190/2014. Sulle fatture sopra 77,47 € va la marca da bollo da 2 €, versata con F24 per trimestre (codici 2521-2524).</li>
+        <li><b>Tasse sugli incassi</b>: incassi × coefficiente di redditività (67% per il software) meno i contributi INPS versati, per l'aliquota del 5% nei primi 5 anni (se non avevi già la stessa attività nei 3 anni prima) o del 15%.</li>
+        <li><b>Limiti</b>: fino a 85.000 € di incassi l'anno (il primo anno in proporzione ai giorni). Oltre 100.000 € si esce subito.</li>
+        <li><b>Quando si paga</b>: entro il 30 giugno saldo dell'anno prima e primo acconto, entro il 30 novembre secondo acconto (codici 1792, 1790, 1791). Si può pagare a luglio con lo 0,40% in più. Acconti zero sotto 51,65 €, in un'unica rata a novembre sotto 257,52 €.</li>
+        <li><b>INPS</b>: con la Gestione Separata il 26,07% del reddito, con saldo e acconti (40% + 40%) alle stesse date delle tasse. Artigiani e commercianti: rate fisse il 16 maggio, 20 agosto, 16 novembre e 16 febbraio più la parte sul reddito oltre il minimale; si può chiedere la riduzione del 35%.</li>
+        <li><b>Primo anno</b>: nessun acconto. A giugno dell'anno dopo arrivano insieme il saldo del primo anno e il primo acconto del secondo: conviene accantonare da subito.</li>
+        <li><b>Dichiarazione</b>: Modello Redditi PF (quadro LM) entro il 31 ottobre. Le date che cadono di sabato o domenica slittano al lunedì.</li>
+      </ul>
+      <p class="muted">Le fonti consultate non sono tutte d'accordo sulla divisione degli acconti (50/50 o 40/60) e ogni anno i decreti possono spostare le date: nei Parametri fiscali puoi cambiare percentuali e aliquote. Le cifre di questa pagina sono stime da verificare con il commercialista.</p>
+    </section>`;
+}
+function bindConti(view) {
+  bindListUi(view, 'conti');
+  bindRows(view);
+  applyVars(view);
+  actions(view, {
+    newExp: () => editExpense(null, { date: today() }),
+    editExp: (d) => editExpense(d.id),
+    dupExp: (d) => { const e = db.get('expenses', d.id); return editExpense(null, { ...e, id: undefined, createdAt: undefined, f24Key: undefined, date: today() }); },
+    delExp: (d) => del('expenses', d.id, 'questa spesa', '#/conti'),
+    params: async () => {
+      const cur = F.taxParams();
+      const data = await formDialog({ title: 'Parametri fiscali', fields: F.taxFields(), data: { ...cur, rate: String(cur.rate) }, extra: '<p class="f-note">Valori iniziali per chi sviluppa software in Gestione Separata. Se ti iscrivi come artigiano o commerciante, inserisci il contributo fisso e il reddito minimale della circolare INPS dell\'anno.</p>' });
+      if (!data) return;
+      data.rate = Number(data.rate);
+      await db.save('settings', { ...M.settings(), tax: { ...(M.settings().tax || {}), ...data } });
+      toast('Parametri salvati');
+      render();
+    },
+    payF24: async (d) => {
+      const x = F.schedule(Number(d.y)).find((s) => s.key === d.key);
+      if (!x) return;
+      await editExpense(null, { description: `F24 ${x.what}`, date: x.date < today() ? x.date : today(), amount: x.amount, category: x.kind, supplier: 'Agenzia delle Entrate', notes: `Codice ${x.code}`, f24Key: x.key });
+    },
+  });
+}
+
+/* =========================================================
    Impostazioni
    ========================================================= */
 const settingsFields = [
@@ -923,7 +1085,10 @@ const settingsFields = [
   { k: 'pec', label: 'PEC' },
   { k: 'iban', label: 'IBAN' },
   { k: 'website', label: 'Sito' },
-  { k: 'vatRate', label: 'IVA predefinita %', type: 'number', min: 0, max: 100 },
+  { k: 'taxRegime', label: 'Regime fiscale', type: 'select', required: true, options: M.TAX_REGIMES, help: 'Vale per i nuovi preventivi e le nuove fatture. Quelli già fatti restano come sono.' },
+  { k: 'vatRate', label: 'IVA % (solo regime ordinario)', type: 'number', min: 0, max: 100 },
+  { k: 'stampCharge', label: 'Addebita al cliente la marca da bollo da 2 € (forfettario, sopra 77,47 €)', type: 'checkbox', full: true },
+  { k: 'forfettarioNote', label: 'Dicitura del regime forfettario sui documenti', type: 'textarea', full: true, rows: 2 },
   { k: 'quoteValidityDays', label: 'Validità preventivi (giorni)', type: 'number', min: 1 },
   { k: 'invoiceDueDays', label: 'Scadenza fatture (giorni)', type: 'number', min: 0 },
   { k: 'paymentTerms', label: 'Condizioni di pagamento predefinite', type: 'textarea', full: true, rows: 2 },
@@ -931,11 +1096,11 @@ const settingsFields = [
 ];
 function settingsPage() {
   const s = M.settings();
-  return head({ kicker: ['07', 'Studio'], title: 'Impostazioni', lead: 'Dati che compaiono sui preventivi, listino e copie di sicurezza.' })
+  return head({ kicker: ['08', 'Studio'], title: 'Impostazioni', lead: 'Dati che compaiono sui preventivi, listino e copie di sicurezza.' })
     + `<form class="card" id="setForm" novalidate><div class="card-head"><h2>Dati dello studio</h2></div>
         <div class="form-grid">${settingsFields.map((f) => fieldHtml(f, s[f.k])).join('')}</div>
         <div class="card-foot"><button class="btn">Salva i dati</button></div></form>
-      <section class="card"><div class="card-head"><h2>Listino</h2><span class="card-meta">IVA esclusa</span></div>
+      <section class="card"><div class="card-head"><h2>Listino</h2><span class="card-meta">${M.isForfettario() ? 'Senza IVA, regime forfettario' : 'IVA esclusa'}</span></div>
         <div class="items" id="plist">
           <div class="items-head items-head--pl" aria-hidden="true"><span>Voce</span><span>Prezzo</span><span></span></div>
           ${(s.pricelist || []).map((p, i) => `<div class="item item--pl" data-row="${i}">
@@ -995,6 +1160,7 @@ function bindSettings(view) {
     e.preventDefault();
     await db.save('settings', { ...M.settings(), ...readForm(form, settingsFields) });
     toast('Dati salvati');
+    render();
   });
   const readList = () => $$('.item--pl', view).map((r) => ({ id: uid(), name: r.querySelector('[data-k=name]').value.trim(), price: Number(r.querySelector('[data-k=price]').value) || 0 })).filter((p) => p.name);
   const saveList = async (pricelist, msg) => { await db.save('settings', { ...M.settings(), pricelist }); toast(msg); render(); };
@@ -1056,6 +1222,7 @@ export const routes = [
   { path: '/manutenzioni/:id', nav: 'manutenzioni', title: 'Manutenzione', render: resetDraft(maintDetail), bind: bindMaint },
   { path: '/fatture', nav: 'fatture', title: 'Fatture e incassi', render: resetDraft(invoicesList), bind: bindInvoices },
   { path: '/fatture/:id', nav: 'fatture', title: 'Fatture e incassi', render: resetDraft(invoicesList), bind: bindInvoices },
+  { path: '/conti', nav: 'conti', title: 'Conti e imposte', render: resetDraft(conti), bind: bindConti },
   { path: '/scadenze', nav: 'scadenze', title: 'Scadenze', render: resetDraft(deadlines), bind: bindDeadlines },
   { path: '/impostazioni', nav: 'impostazioni', title: 'Impostazioni', render: resetDraft(settingsPage), bind: bindSettings },
 ];
