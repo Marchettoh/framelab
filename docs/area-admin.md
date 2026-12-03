@@ -56,3 +56,9 @@ In **Impostazioni → Collega Agendly** si entra con l'account di Agendly (proge
 - Calendario F24 con codici: imposta 1792/1790/1791 (30 giugno, 30 novembre, metodo storico, soglie 51,65 € e 257,52 €), INPS saldo e acconti, bollo fatture elettroniche 2521-2524. Le date di sabato/domenica slittano al lunedì. "Segna pagato" registra l'F24 tra le uscite. Gli F24 compaiono anche in Scadenze.
 - Tutti i parametri sono modificabili da "Parametri fiscali". Sono stime da far verificare al commercialista.
 - **Regole Firestore**: la collezione `expenses` è nuova, quindi va ripubblicato `admin/firestore.rules` (Firebase console > Firestore > Regole).
+
+## Stile e materiali del lavoro
+
+- Nella scheda di ogni lavoro: **Stile e palette** (fino a 3 proposte da 10 palette pronte o personalizzate, anteprima del sito su computer e telefono con i colori scelti, stile dei titoli, "Scelta dal cliente") e **Materiali dal cliente** (checklist per gruppi con stato Da chiedere / Richiesto / Ricevuto / Non serve, note, voci extra, richiesta da copiare o inviare su WhatsApp o email).
+- **Presentazione per il cliente** (`#/lavori/{id}/presentazione`): copertina, proposte con anteprima e codici colore, elenco dei materiali mancanti; si stampa o si salva in PDF.
+- I dati stanno nel campo `brief` del documento del lavoro: nessuna nuova collezione, le regole Firestore non cambiano.
