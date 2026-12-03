@@ -88,7 +88,8 @@
   .lp-quick:has(#qq-start:checked) .qq-res--start,
   .lp-quick:has(#qq-business:checked) .qq-res--business,
   .lp-quick:has(#qq-pro:checked) .qq-res--pro,
-  .lp-quick:has(#qq-misura:checked) .qq-res--misura { display: block; }
+  .lp-quick:has(#qq-misura:checked) .qq-res--misura,
+  .lp-quick:has(#qq-landing:checked) .qq-res--landing { display: block; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .lp-quick:has(.qq-in:checked) .qq-res { animation: lp-pop .45s var(--ease); }

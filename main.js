@@ -679,9 +679,12 @@
       total: document.getElementById('calcTotal'),
       month: document.getElementById('calcMonth'),
       wa: document.getElementById('calcWa'),
-      mail: document.getElementById('calcMail')
+      mail: document.getElementById('calcMail'),
+      land: document.getElementById('calcLand'),
+      landRow: document.getElementById('calcLandRow'),
+      landLabel: document.getElementById('calcLandLabel')
     };
-    var PAGE = 120, COPY = 60, LANG = 0.3, MONTHS = 12;
+    var PAGE = 120, COPY = 60, LANG = 0.3, MONTHS = 12, ADS_MIN = 3;
 
     function num(name, max) {
       var el = form.elements[name];
@@ -703,7 +706,17 @@
       var site = base + extra;
       var monthly = parseInt(cr.value, 10);
       var care = monthly * MONTHS;
-      var total = site + care;
+      // Landing e annunci: avvio una tantum, annunci conteggiati per i 3 mesi minimi
+      var ld = checked('landing');
+      var landBase = ld ? parseInt(ld.value, 10) : 0;
+      var ads = ld && ld.hasAttribute('data-ads') ? parseInt(ld.getAttribute('data-ads'), 10) : 0;
+      var land = landBase + ads * ADS_MIN;
+      if (out.landRow) {
+        out.landRow.hidden = !land;
+        out.landLabel.textContent = ads ? 'Landing + annunci, 3 mesi' : 'Landing page';
+        out.land.textContent = euro(land) + ' €';
+      }
+      var total = site + care + land;
       out.site.textContent = (pk.hasAttribute('data-from') ? 'da ' : '') + euro(base) + ' €';
       out.extra.textContent = extra ? euro(extra) + ' €' : '0 €';
       out.care.textContent = euro(care) + ' €';
@@ -711,7 +724,8 @@
       var from = pk.hasAttribute('data-from');
       var lbl = document.getElementById('calcTotalLabel');
       if (lbl) lbl.textContent = from ? 'Totale primo anno, a partire da' : 'Totale primo anno';
-      out.month.textContent = 'Poi ' + monthly + ' €/mese di manutenzione ' + cr.getAttribute('data-name') + '.';
+      out.month.textContent = 'Poi ' + monthly + ' €/mese di manutenzione ' + cr.getAttribute('data-name') +
+        (ads ? ' e ' + ads + ' €/mese di annunci (minimo 3 mesi, budget Meta a parte).' : '.');
       if (animate && !reduceMotion) {
         out.total.classList.remove('is-swap');
         void out.total.offsetWidth;
@@ -722,6 +736,7 @@
       if (langs) parts.push(langs + (langs === 1 ? ' lingua aggiuntiva' : ' lingue aggiuntive'));
       if (copy) parts.push('testi scritti da voi per ' + copy + (copy === 1 ? ' pagina' : ' pagine'));
       parts.push('manutenzione ' + cr.getAttribute('data-name') + ' (' + monthly + ' €/mese)');
+      if (land) parts.push(ld.getAttribute('data-name'));
       var msg = 'Ciao Frame Lab, vorrei un preventivo per un sito: ' + parts.join(', ') +
         '. Stima dal vostro calcolatore: ' + (pk.hasAttribute('data-from') ? 'da ' : '') + euro(total) + ' € il primo anno (senza IVA, regime forfettario).';
       out.wa.href = 'https://wa.me/393755206422?text=' + encodeURIComponent(msg);
