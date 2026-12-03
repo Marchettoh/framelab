@@ -14,7 +14,7 @@ export const STATUS = {
 export const statusOpts = (k) => STATUS[k].map(([v, l]) => [v, l]);
 export function statusInfo(kind, value) {
   const s = STATUS[kind].find(([v]) => v === value);
-  return s ? { label: s[1], tone: s[2] } : { label: value || '—', tone: 'muted' };
+  return s ? { label: s[1], tone: s[2] } : { label: value || '-', tone: 'muted' };
 }
 
 export const PROJECT_KINDS = ['Sito web', 'Sito + gestionale', 'Web app', 'Gestionale', 'Prodotto SaaS', 'App mobile', 'Integrazione', 'Altro'];

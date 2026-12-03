@@ -81,9 +81,9 @@ function actions(view, map) {
   });
 }
 
-const clientLink = (id) => (db.get('clients', id) ? `<a class="lnk" href="#/clienti/${esc(id)}">${esc(M.clientName(id))}</a>` : '<span class="muted">—</span>');
+const clientLink = (id) => (db.get('clients', id) ? `<a class="lnk" href="#/clienti/${esc(id)}">${esc(M.clientName(id))}</a>` : '<span class="muted">-</span>');
 const due = (date) => {
-  if (!date) return '<span class="muted">—</span>';
+  if (!date) return '<span class="muted">-</span>';
   const n = daysBetween(today(), date);
   const cls = n < 0 ? 'due due--late' : n <= 7 ? 'due due--soon' : 'due';
   return `<span class="${cls}">${fdate(date)}<small>${relDays(date)}</small></span>`;
@@ -301,9 +301,9 @@ function clientsList() {
     + `<div class="toolbar">${chips('status', [['all', 'Tutti', all.length], ['attivo', 'Attivi', count('attivo')], ['lead', 'Contatti', count('lead')], ['inattivo', 'Inattivi', count('inattivo')]], st)}${searchBox('clients', 'Cerca per nome, città, P.IVA…')}</div>`
     + table([
       { label: 'Cliente', get: (c) => `<b class="cell-title">${esc(c.name)}</b><small class="cell-sub">${esc([c.contact, c.city].filter(Boolean).join(' · '))}</small>` },
-      { label: 'Contatti', get: (c) => `${c.email ? `<a class="lnk" href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : ''}${c.phone ? `<small class="cell-sub">${esc(c.phone)}</small>` : ''}` || '—' },
+      { label: 'Contatti', get: (c) => `${c.email ? `<a class="lnk" href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : ''}${c.phone ? `<small class="cell-sub">${esc(c.phone)}</small>` : ''}` || '-' },
       { label: 'Stato', get: (c) => pill('client', c.status) },
-      { label: 'Canone', cls: 'num', get: (c) => (mrr(c.id) ? `${eur0(mrr(c.id))}/mese` : '<span class="muted">—</span>') },
+      { label: 'Canone', cls: 'num', get: (c) => (mrr(c.id) ? `${eur0(mrr(c.id))}/mese` : '<span class="muted">-</span>') },
       { label: 'Incassato', cls: 'num', get: (c) => eur0(billed(c.id)) },
     ], rows, { rowHref: (c) => `#/clienti/${c.id}`, emptyText: all.length ? 'Nessun cliente con questo filtro.' : 'Ancora nessun cliente. Aggiungi il primo.' });
 }
@@ -399,9 +399,9 @@ function quotesList() {
     + `<div class="toolbar">${chips('status', [['all', 'Tutti', all.length], ...M.STATUS.quote.map(([v, l]) => [v, l, n(v)])], st)}${searchBox('quotes', 'Cerca numero, cliente, oggetto…')}</div>`
     + table([
       { label: 'Numero', get: (q) => `<b class="cell-title mono">${esc(q.number)}</b><small class="cell-sub">${fdate(q.date)}</small>` },
-      { label: 'Oggetto', get: (q) => `${esc(q.title || '—')}<small class="cell-sub">${esc(M.clientName(q.clientId))}</small>` },
+      { label: 'Oggetto', get: (q) => `${esc(q.title || '-')}<small class="cell-sub">${esc(M.clientName(q.clientId))}</small>` },
       { label: 'Stato', get: (q) => pill('quote', eff(q)) },
-      { label: 'Valido fino al', get: (q) => (eff(q) === 'inviato' ? due(q.validUntil) : `<span class="muted">${fdate(q.validUntil) || '—'}</span>`) },
+      { label: 'Valido fino al', get: (q) => (eff(q) === 'inviato' ? due(q.validUntil) : `<span class="muted">${fdate(q.validUntil) || '-'}</span>`) },
       { label: 'Imponibile', cls: 'num', get: (q) => `<b>${eur(M.quoteTotals(q).taxable)}</b>` },
     ], rows, { rowHref: (q) => `#/preventivi/${q.id}`, emptyText: all.length ? 'Nessun preventivo con questo filtro.' : 'Ancora nessun preventivo.' });
 }
@@ -577,7 +577,7 @@ function quotePrint(view, { id }) {
       <tbody>${(q.items || []).map((it, i) => `<tr><td>${esc(it.desc).replace(/\n/g, '<br>')}</td><td class="num">${esc(it.qty)}</td><td class="num">${eur(it.price)}</td><td class="num">${eur(t.lines[i])}</td></tr>`).join('')}</tbody>
     </table>
     <div class="doc-totals">
-      ${t.discount ? `<div><span>Subtotale</span><b>${eur(t.subtotal)}</b></div><div><span>Sconto</span><b>− ${eur(t.discount)}</b></div>` : ''}
+      ${t.discount ? `<div><span>Subtotale</span><b>${eur(t.subtotal)}</b></div><div><span>Sconto</span><b>- ${eur(t.discount)}</b></div>` : ''}
       <div><span>Imponibile</span><b>${eur(t.taxable)}</b></div>
       <div><span>IVA ${esc(t.rate)}%</span><b>${eur(t.vat)}</b></div>
       <div class="doc-grand"><span>Totale</span><b>${eur(t.total)}</b></div>
@@ -642,9 +642,9 @@ function projectDetail(view, { id }) {
           <label class="pg-range"><span class="sr-only">Avanzamento</span><input type="range" min="0" max="100" step="5" value="${Number(p.progress) || 0}" id="progress"></label></div>
         ${bar(p.progress, 'bar--big')}
         <dl class="dl dl--inline">
-          <div><dt>Inizio</dt><dd>${fdate(p.startDate) || '—'}</dd></div>
-          <div><dt>Consegna prevista</dt><dd>${p.dueDate ? due(p.dueDate) : '—'}</dd></div>
-          <div><dt>Importo</dt><dd>${p.amount ? eur(p.amount) : '—'}</dd></div>
+          <div><dt>Inizio</dt><dd>${fdate(p.startDate) || '-'}</dd></div>
+          <div><dt>Consegna prevista</dt><dd>${p.dueDate ? due(p.dueDate) : '-'}</dd></div>
+          <div><dt>Importo</dt><dd>${p.amount ? eur(p.amount) : '-'}</dd></div>
           <div><dt>Incassato</dt><dd>${eur(paid)}</dd></div>
           ${p.url ? `<div><dt>Online</dt><dd><a class="lnk" href="${esc(/^https?:\/\//.test(p.url) ? p.url : `https://${p.url}`)}" target="_blank" rel="noopener noreferrer">${esc(p.url)}</a></dd></div>` : ''}
           ${p.repo ? `<div><dt>Repository</dt><dd>${esc(p.repo)}</dd></div>` : ''}
@@ -777,15 +777,15 @@ function maintDetail(view, { id }) {
     + `<section class="kpis kpis--3">
         <div class="kpi kpi--accent"><span class="kpi-label">Canone</span><strong class="kpi-value">${eur(fee)}<small>/mese</small></strong><span class="kpi-sub">fattura ${esc(m.billing)}: ${eur(fee * months)}</span></div>
         <div class="kpi ${plan.minutes && used > plan.minutes ? 'kpi--warn' : ''}"><span class="kpi-label">Modifiche questo mese</span><strong class="kpi-value">${fmtMin(used)}</strong><span class="kpi-sub">${plan.minutes ? `incluse ${fmtMin(plan.minutes)}${used > plan.minutes ? ` · extra ${fmtMin(used - plan.minutes)} (${eur(Math.ceil((used - plan.minutes) / 60 * 2) / 2 * 45)})` : ''}` : 'nessun monte ore incluso'}</span>${plan.minutes ? bar(used / plan.minutes * 100, used > plan.minutes ? 'bar--over' : '') : ''}</div>
-        <div class="kpi"><span class="kpi-label">Prossimo rinnovo</span><strong class="kpi-value kpi-value--sm">${fdate(M.maintenanceRenewal(m)) || '—'}</strong><span class="kpi-sub">dal ${fdate(m.startDate)} · minimo ${esc(m.minMonths || 12)} mesi</span></div>
+        <div class="kpi"><span class="kpi-label">Prossimo rinnovo</span><strong class="kpi-value kpi-value--sm">${fdate(M.maintenanceRenewal(m)) || '-'}</strong><span class="kpi-sub">dal ${fdate(m.startDate)} · minimo ${esc(m.minMonths || 12)} mesi</span></div>
       </section>
       <div class="detail-grid">
         <section class="card"><div class="card-head"><h2>Dettagli</h2></div>
           <dl class="dl">
-            <div><dt>Sito</dt><dd>${esc(m.siteUrl || '—')}</dd></div>
-            <div><dt>Dominio</dt><dd>${esc(m.domain || '—')}</dd></div>
-            <div><dt>Scadenza dominio</dt><dd>${m.domainExpiry ? due(m.domainExpiry) : '—'}</dd></div>
-            <div><dt>Hosting</dt><dd>${esc(m.hosting || '—')}</dd></div>
+            <div><dt>Sito</dt><dd>${esc(m.siteUrl || '-')}</dd></div>
+            <div><dt>Dominio</dt><dd>${esc(m.domain || '-')}</dd></div>
+            <div><dt>Scadenza dominio</dt><dd>${m.domainExpiry ? due(m.domainExpiry) : '-'}</dd></div>
+            <div><dt>Hosting</dt><dd>${esc(m.hosting || '-')}</dd></div>
             <div><dt>Incluso</dt><dd>${m.plan === 'plus' ? 'Hosting, SSL, backup, aggiornamenti, 2 h di modifiche al mese, report, assistenza entro 24 h, dominio ed email' : m.plan === 'base' ? 'Hosting, SSL, backup, aggiornamenti, 30 min di modifiche al mese' : 'Personalizzato'}</dd></div>
           </dl>
           ${m.notes ? `<p class="notes">${esc(m.notes)}</p>` : ''}
@@ -852,7 +852,7 @@ function invoicesList() {
       { label: 'Numero', get: (i) => `<b class="cell-title mono">${esc(i.number)}</b><small class="cell-sub">${fdate(i.date)}</small>` },
       { label: 'Cliente e descrizione', get: (i) => `${esc(M.clientName(i.clientId))}<small class="cell-sub">${esc(i.description || '')}</small>` },
       { label: 'Stato', get: (i) => (M.invoiceOverdue(i) ? tag('Scaduta', 'bad') : pill('invoice', i.status)) },
-      { label: 'Scadenza', get: (i) => (i.status === 'pagata' ? `<small class="cell-sub">pagata il ${fdate(i.paidDate)}</small>` : i.status === 'emessa' ? due(i.dueDate) : `<span class="muted">${fdate(i.dueDate) || '—'}</span>`) },
+      { label: 'Scadenza', get: (i) => (i.status === 'pagata' ? `<small class="cell-sub">pagata il ${fdate(i.paidDate)}</small>` : i.status === 'emessa' ? due(i.dueDate) : `<span class="muted">${fdate(i.dueDate) || '-'}</span>`) },
       { label: 'Totale', cls: 'num', get: (i) => `<b>${eur(M.invoiceTotal(i))}</b><small class="cell-sub">${eur(i.amount)} + IVA</small>` },
       { label: '', cls: 'act', get: (i) => (i.status === 'emessa' ? `<button class="btn-text" data-act="paid" data-id="${i.id}">Pagata</button>` : i.status === 'da-emettere' ? `<button class="btn-text" data-act="issued" data-id="${i.id}">Emessa</button>` : '') },
     ], rows, { rowHref: (i) => `#/fatture/${i.id}`, emptyText: all.length ? 'Nessuna fattura con questo filtro.' : 'Ancora nessuna fattura.' });
