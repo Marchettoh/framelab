@@ -655,6 +655,8 @@
             n.textContent = euro(parseInt(n.getAttribute('data-per-' + mode), 10) || 0);
             var per = n.parentNode.querySelector('[data-per]');
             if (per) per.textContent = mode === 'year' ? '/anno' : '/mese';
+            var save = n.closest('.care-head') && n.closest('.care-head').querySelector('[data-save]');
+            if (save) save.hidden = mode !== 'year';
             if (!reduceMotion) {
               n.classList.remove('is-swap');
               void n.offsetWidth;
@@ -684,7 +686,7 @@
       landRow: document.getElementById('calcLandRow'),
       landLabel: document.getElementById('calcLandLabel')
     };
-    var PAGE = 120, COPY = 60, LANG = 0.3, MONTHS = 12, ADS_MIN = 3;
+    var PAGE = 120, COPY = 60, LANG = 0.3, MONTHS = 12, ADS_MIN = 3, YEAR_OFF = 0.1;
 
     function num(name, max) {
       var el = form.elements[name];
@@ -707,7 +709,9 @@
       var extra = pages * PAGE + copy * COPY + Math.round(base * LANG * langs) + logo;
       var site = base + extra;
       var monthly = parseInt(cr.value, 10);
-      var care = monthly * MONTHS;
+      var pay = checked('pagamento');
+      var yearly = !!pay && pay.value === 'year';
+      var care = yearly ? Math.round(monthly * MONTHS * (1 - YEAR_OFF)) : monthly * MONTHS;
       // Landing e annunci: avvio una tantum, annunci conteggiati per i 3 mesi minimi
       var ld = checked('landing');
       var landBase = ld ? parseInt(ld.value, 10) : 0;
@@ -726,7 +730,7 @@
       var from = pk.hasAttribute('data-from');
       var lbl = document.getElementById('calcTotalLabel');
       if (lbl) lbl.textContent = from ? 'Totale primo anno, a partire da' : 'Totale primo anno';
-      out.month.textContent = 'Poi ' + monthly + ' €/mese di manutenzione ' + cr.getAttribute('data-name') +
+      out.month.textContent = (yearly ? 'Poi ' + euro(care) + ' € l\'anno di manutenzione ' + cr.getAttribute('data-name') + ', pagati in anticipo con lo sconto del 10%' : 'Poi ' + monthly + ' €/mese di manutenzione ' + cr.getAttribute('data-name')) +
         (ads ? ' e ' + ads + ' €/mese di annunci (minimo 3 mesi, budget Meta a parte).' : '.');
       if (animate && !reduceMotion) {
         out.total.classList.remove('is-swap');
@@ -738,7 +742,7 @@
       if (langs) parts.push(langs + (langs === 1 ? ' lingua aggiuntiva' : ' lingue aggiuntive'));
       if (copy) parts.push('testi scritti da voi per ' + copy + (copy === 1 ? ' pagina' : ' pagine'));
       if (logo) parts.push(lg.getAttribute('data-name'));
-      parts.push('manutenzione ' + cr.getAttribute('data-name') + ' (' + monthly + ' €/mese)');
+      parts.push('manutenzione ' + cr.getAttribute('data-name') + (yearly ? ' pagata l\'anno in anticipo (' + euro(care) + ' €/anno, sconto 10%)' : ' (' + monthly + ' €/mese)'));
       if (land) parts.push(ld.getAttribute('data-name'));
       var msg = 'Ciao Frame Lab, vorrei un preventivo per un sito: ' + parts.join(', ') +
         '. Stima dal vostro calcolatore: ' + (pk.hasAttribute('data-from') ? 'da ' : '') + euro(total) + ' € il primo anno (senza IVA, regime forfettario).';
