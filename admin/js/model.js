@@ -40,10 +40,13 @@ export const DEFAULT_PRICELIST = [
   // Logo, added 2026-12-03.
   { id: 'logo', name: 'Logo (2 proposte, 2 giri, file web e stampa chiaro/scuro)', price: 100 },
   { id: 'logo-kit', name: 'Logo + mini kit (palette, font, grafiche social)', price: 200 },
+  // Yearly maintenance paid in advance, 10% off (added 2026-12-03).
+  { id: 'base-anno', name: 'Manutenzione Base (anno, pagato in anticipo, -10%)', price: 324 },
+  { id: 'plus-anno', name: 'Manutenzione Plus (anno, pagato in anticipo, -10%)', price: 648 },
 ];
 // Bump when DEFAULT_PRICELIST gains items: saved lists get the new ones once.
-export const PRICELIST_REV = 3;
-const PRICELIST_ADDED = { 2: ['landing', 'landing-ads', 'ads'], 3: ['logo', 'logo-kit'] };
+export const PRICELIST_REV = 4;
+const PRICELIST_ADDED = { 2: ['landing', 'landing-ads', 'ads'], 3: ['logo', 'logo-kit'], 4: ['base-anno', 'plus-anno'] };
 export const PLANS = {
   base: { label: 'Base', fee: 30, minutes: 30 },
   plus: { label: 'Plus', fee: 60, minutes: 120 },
