@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'self'; form-action https://formsubmit.co; base-uri 'self'; object-src 'none'" />
   <title>Prezzi siti web e manutenzione | Frame Lab Verona</title>
-  <meta name="description" content="Listino Frame Lab: siti web Start 800 €, Business 1.200 €, Pro 1.800 €, su misura da 2.000 €. Manutenzione da 30 €/mese con hosting, SSL e backup. Prezzi senza IVA (regime forfettario)." />
+  <meta name="description" content="Listino Frame Lab: siti web Start 800 €, Business 1.200 €, Pro 1.800 €, su misura da 2.000 €. Landing page 790 €, landing + annunci. Manutenzione da 30 €/mese con hosting, SSL e backup. Prezzi senza IVA (regime forfettario)." />
   <link rel="canonical" href="https://www.framelabweb.it/prezzi.html" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Frame Lab" />
   <meta property="og:title" content="Prezzi siti web e manutenzione | Frame Lab" />
-  <meta property="og:description" content="Listino Frame Lab: siti web Start 800 €, Business 1.200 €, Pro 1.800 €, su misura da 2.000 €. Manutenzione da 30 €/mese con hosting, SSL e backup. Prezzi senza IVA (regime forfettario)." />
+  <meta property="og:description" content="Listino Frame Lab: siti web Start 800 €, Business 1.200 €, Pro 1.800 €, su misura da 2.000 €. Landing page 790 €, landing + annunci. Manutenzione da 30 €/mese con hosting, SSL e backup. Prezzi senza IVA (regime forfettario)." />
   <meta property="og:url" content="https://www.framelabweb.it/prezzi.html" />
   <meta property="og:image" content="https://www.framelabweb.it/icons/og-image.png" />
   <meta property="og:image:width" content="1200" />
@@ -89,11 +89,12 @@
       <div class="container">
         <p class="index">Listino 2026</p>
         <h1 id="price-title">Prezzi siti web <span class="accent">e manutenzione.</span></h1>
-        <p class="price-hero-lead">Pacchetti a prezzo fisso per realizzare il tuo sito e un canone mensile per tenerlo online, sicuro e aggiornato. Niente sorprese: sai subito quanto spendi.</p>
+        <p class="price-hero-lead">Pacchetti a prezzo fisso per realizzare il tuo sito, landing page e annunci per trovare clienti, e un canone mensile per tenerlo online, sicuro e aggiornato. Niente sorprese: sai subito quanto spendi.</p>
         <ul class="hero-badges" role="list">
           <li>Prezzi fissi</li>
           <li>Siti da 800 €</li>
           <li>Su misura da 2.000 €</li>
+          <li>Landing da 790 €</li>
           <li>Manutenzione da 30 €/mese</li>
           <li>Senza IVA</li>
         </ul>
@@ -338,6 +339,14 @@
                   <label class="calc-opt"><input type="radio" name="manutenzione" value="60" data-name="Plus" /><span><b>Plus</b><small>60 €/mese</small></span></label>
               </div>
             </fieldset>
+            <fieldset class="calc-field">
+              <legend>4. Landing e annunci</legend>
+              <div class="calc-options calc-options--3">
+                  <label class="calc-opt"><input type="radio" name="landing" value="0" data-name="" checked /><span><b>Nessuna</b><small>solo il sito</small></span></label>
+                  <label class="calc-opt"><input type="radio" name="landing" value="790" data-name="landing page (790 €)" /><span><b>Landing page</b><small>790 €</small></span></label>
+                  <label class="calc-opt"><input type="radio" name="landing" value="1190" data-ads="290" data-name="landing + annunci (1.190 € di avvio + 290 €/mese)" /><span><b>Landing + annunci</b><small>1.190 € + 290 €/mese</small></span></label>
+              </div>
+            </fieldset>
           </form>
 
           <aside class="calc-summary on-dark" aria-labelledby="calc-sum-title" data-reveal>
@@ -346,6 +355,7 @@
               <div><dt>Pacchetto</dt><dd id="calcSite">1.200 €</dd></div>
               <div><dt>Extra</dt><dd id="calcExtra">0 €</dd></div>
               <div><dt>Manutenzione, 12 mesi</dt><dd id="calcCare">360 €</dd></div>
+              <div id="calcLandRow" hidden><dt id="calcLandLabel">Landing</dt><dd id="calcLand">0 €</dd></div>
             </dl>
             <p class="calc-total-label" id="calcTotalLabel">Totale primo anno</p>
             <p class="calc-total" aria-live="polite"><span class="calc-total-num" id="calcTotal">1.560</span><span class="price-cur">€</span></p>
