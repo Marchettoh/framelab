@@ -2,6 +2,7 @@
 import * as db from './db.js';
 import { today, addDays, addMonths, round2, daysBetween, parseDate } from './ui.js';
 import { agendlyState, agendlySession, itemUrl } from './agendly.js';
+import * as F from './finance.js';
 
 /* ---------- Status catalogues: [value, label, tone] ---------- */
 export const STATUS = {
@@ -163,6 +164,10 @@ export function agenda({ from = addDays(today(), -60), to = addDays(today(), 120
     if (m.status !== 'attivo') continue;
     push({ date: maintenanceRenewal(m), title: `Rinnovo manutenzione ${PLANS[m.plan]?.label || ''}`.trim(), kind: 'Rinnovo', clientId: m.clientId, href: `#/manutenzioni/${m.id}`, src: 'maintenance' });
     if (m.domainExpiry) push({ date: m.domainExpiry, title: `Scadenza dominio ${m.domain || ''}`.trim(), kind: 'Rinnovo dominio', clientId: m.clientId, href: `#/manutenzioni/${m.id}`, src: 'domain' });
+  }
+  // F24 payments (taxes, INPS, stamp duty) of the years in range.
+  for (let y = Number(from.slice(0, 4)); y <= Number(to.slice(0, 4)); y++) {
+    for (const x of F.schedule(y)) push({ date: x.date, title: `F24: ${x.what}`, kind: 'Fiscale', href: '#/conti', amount: x.amount, done: x.done, src: 'f24' });
   }
   for (const q of db.all('quotes')) {
     if (q.status === 'inviato') push({ date: q.validUntil, title: `Validità preventivo ${q.number}`, kind: 'Preventivo', clientId: q.clientId, href: `#/preventivi/${q.id}`, src: 'quote' });

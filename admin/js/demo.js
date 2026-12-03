@@ -31,6 +31,11 @@ export async function seedDemo() {
 
   await db.save('maintenances', { clientId: c2.id, projectId: p2.id, plan: 'plus', status: 'attivo', billing: 'annuale', startDate: addMonths(t, -3), minMonths: 12, siteUrl: 'https://www.esempio.it', domain: 'esempio.it', domainExpiry: addDays(t, 40), hosting: 'GitHub Pages',
     logs: [{ id: 'l1', date: addDays(t, -3), minutes: 45, desc: 'Aggiornati orari e foto del team' }, { id: 'l2', date: t, minutes: 30, desc: 'Nuova pagina servizi' }] });
-  await db.save('deadlines', { title: 'Dichiarazione IVA trimestrale', date: addDays(t, 12), kind: 'Fiscale', done: false });
+  await db.save('deadlines', { title: 'Appuntamento con il commercialista', date: addDays(t, 12), kind: 'Fiscale', done: false });
+  const exp = (description, amount, date, category, supplier) => db.save('expenses', { description, amount, date, category, supplier, notes: '' });
+  await exp('Abbonamento software di design', 15, addDays(t, -5), 'software', 'Fornitore di esempio');
+  await exp('Rinnovo domini clienti', 48, addDays(t, -18), 'hosting', 'Registrar di esempio');
+  await exp('Monitor per lo studio', 230, addDays(t, -40), 'hardware', 'Negozio di esempio');
+  await exp('Commercialista, trimestre', 180, addDays(t, -25), 'commercialista', 'Studio di esempio');
   await db.save('deadlines', { title: 'Call di avvio con Officina Demo', date: addDays(t, 3), kind: 'Appuntamento', clientId: c3.id, done: false });
 }

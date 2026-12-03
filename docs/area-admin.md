@@ -48,3 +48,11 @@ In **Impostazioni → Collega Agendly** si entra con l'account di Agendly (proge
 - Valgono le regole di Agendly: il gestionale può fare solo ciò che quell'account può fare nell'app.
 - Se in Agendly entri con Google, "Crea una password" invia l'email per aggiungere una password allo stesso account.
 - La sessione di Agendly resta salvata in questo browser finché non premi "Scollega".
+
+## Conti e imposte
+
+- Pagina **06 Conti e imposte**: entrate (fatture pagate, principio di cassa), uscite (nuova collezione `expenses`), grafico mese per mese, uscite per categoria, netto stimato e percentuale da accantonare.
+- Stima delle imposte del regime forfettario: incassi × coefficiente (67% software) meno contributi INPS versati, aliquota 5% (primi 5 anni) o 15%; contributi Gestione Separata 26,07% oppure artigiani/commercianti (minimale e aliquota da inserire, riduzione 35%).
+- Calendario F24 con codici: imposta 1792/1790/1791 (30 giugno, 30 novembre, metodo storico, soglie 51,65 € e 257,52 €), INPS saldo e acconti, bollo fatture elettroniche 2521-2524. Le date di sabato/domenica slittano al lunedì. "Segna pagato" registra l'F24 tra le uscite. Gli F24 compaiono anche in Scadenze.
+- Tutti i parametri sono modificabili da "Parametri fiscali". Sono stime da far verificare al commercialista.
+- **Regole Firestore**: la collezione `expenses` è nuova, quindi va ripubblicato `admin/firestore.rules` (Firebase console > Firestore > Regole).

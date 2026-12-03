@@ -7,6 +7,7 @@ import {
   applyVars, toast, confirmDialog, formDialog, fieldHtml, readForm, uid,
 } from './ui.js';
 import * as AG from './agendly.js';
+import * as F from './finance.js';
 
 /* =========================================================
    Shared bits
@@ -904,10 +905,10 @@ function deadlines() {
       <span class="ag-date"><b>${e.date.slice(8, 10)}</b>${esc(new Date(e.date).toLocaleDateString('it-IT', { weekday: 'short' }))}</span>
       <span class="ag-body">${extLink(e)}<small>${e.src === 'agendly' ? `${agTag} ` : `${esc(e.kind)} · `}${e.time ? `${esc(e.time)} · ` : ''}${e.clientId ? `${esc(M.clientName(e.clientId))} · ` : ''}${relDays(e.date)}${e.amount ? ` · ${eur(e.amount)}` : ''}</small></span>
       ${e.src === 'deadline' ? `<span class="ag-acts"><button class="btn-text" data-act="done" data-id="${e.id}">${e.done ? 'Riapri' : 'Fatto'}</button><button class="btn-text" data-act="edit" data-id="${e.id}">Modifica</button>${toAg(e)}</span>`
-        : e.src === 'agendly' ? '' : `<span class="ag-acts"><span class="ag-src">${esc({ invoice: 'da fattura', project: 'da lavoro', tranche: 'da lavoro', maintenance: 'da contratto', domain: 'da contratto', quote: 'da preventivo' }[e.src] || '')}</span>${toAg(e)}</span>`}
+        : e.src === 'agendly' ? '' : `<span class="ag-acts"><span class="ag-src">${esc({ invoice: 'da fattura', project: 'da lavoro', tranche: 'da lavoro', maintenance: 'da contratto', domain: 'da contratto', quote: 'da preventivo', f24: 'da imposte' }[e.src] || '')}</span>${toAg(e)}</span>`}
     </li>`;
   const toAg = (e) => (e.date >= today() && !e.done ? `<button class="btn-text" data-act="toAg" data-date="${esc(e.date)}" data-title="${esc(e.title)}" data-client="${esc(e.clientId || '')}">→ Agendly</button>` : '');
-  return head({ kicker: ['06', 'Agenda'], title: 'Scadenze', lead: `Consegne, rate, fatture, rinnovi e domini raccolti in automatico, le scadenze che aggiungi tu${AG.agendlySession() ? ' e i tuoi impegni di Agendly' : ''}.`, actions: '<button class="btn btn-secondary" data-act="appt">Impegno in Agendly</button><button class="btn" data-act="new">Nuova scadenza</button>' })
+  return head({ kicker: ['07', 'Agenda'], title: 'Scadenze', lead: `Consegne, rate, fatture, rinnovi e domini raccolti in automatico, le scadenze che aggiungi tu${AG.agendlySession() ? ' e i tuoi impegni di Agendly' : ''}.`, actions: '<button class="btn btn-secondary" data-act="appt">Impegno in Agendly</button><button class="btn" data-act="new">Nuova scadenza</button>' })
     + (AG.agendlySession() ? (AG.agendlyState().error ? `<p class="f-note">${esc(AG.agendlyState().error)}</p>` : '') : '<p class="f-note">Collega Agendly in <a class="lnk" href="#/impostazioni">Impostazioni</a> per vedere qui anche i tuoi appuntamenti e fissarne di nuovi con la notifica.</p>')
     + `<div class="toolbar">${chips('show', [['todo', 'Da fare'], ['all', 'Tutte']], show)}</div>`
     + (late.length ? `<section class="card card--late"><div class="card-head"><h2>In ritardo</h2><span class="card-meta">${late.length}</span></div><ul class="agenda" role="list">${late.map(row).join('')}</ul></section>` : '')
@@ -922,6 +923,152 @@ function bindDeadlines(view) {
     done: async (d) => { const x = db.get('deadlines', d.id); await db.save('deadlines', { ...x, done: !x.done }); render(); },
     appt: () => newAppointment(),
     toAg: (d) => newAppointment({ date: d.date, title: d.title, clientId: d.client, type: 'promemoria', reminderMinutes: '1440' }),
+  });
+}
+
+/* =========================================================
+   Conti e imposte
+   ========================================================= */
+async function editExpense(id, defaults = {}) {
+  const ex = id ? db.get('expenses', id) : { ...defaults };
+  const data = await formDialog({
+    title: id ? 'Modifica spesa' : 'Nuova spesa', fields: F.expenseFields(), data: ex,
+    extra: '<p class="f-note">In regime forfettario le spese non abbassano le tasse: le tasse si calcolano sugli incassi con il coefficiente. Fanno eccezione i contributi INPS versati, che si deducono.</p>',
+  });
+  if (!data) return;
+  await db.save('expenses', { ...ex, ...data });
+  toast('Spesa salvata');
+  render();
+}
+
+function conti() {
+  const ys = F.years();
+  const f = filters.conti || {};
+  const now = Number(today().slice(0, 4));
+  const y = Number(f.year) || now;
+  const sm = F.summary(y);
+  const tb = F.taxBreakdown(y);
+  const lim = F.limitInfo(y);
+  const p = F.taxParams();
+  const months = F.monthly(y);
+  const max = Math.max(...months.map((m) => Math.max(m.inc, m.out)), 1);
+  const cats = F.byCategory(y);
+  const catMax = Math.max(...cats.map((c) => c.value), 1);
+  const sched = F.schedule(y);
+  const nextSched = F.schedule(y + 1);
+  const expenses = db.all('expenses').filter((e) => (e.date || '').startsWith(String(y))).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  const incomes = db.all('invoices').filter((i) => i.status === 'pagata' && (i.paidDate || i.date || '').startsWith(String(y))).sort((a, b) => (b.paidDate || '').localeCompare(a.paidDate || ''));
+  const toPay = sched.filter((x) => !x.done).reduce((a, x) => a + x.amount, 0);
+  const kpi = (label, value, sub, tone = '') => `<div class="kpi ${tone}"><span class="kpi-label">${label}</span><strong class="kpi-value">${value}</strong><span class="kpi-sub">${sub}</span></div>`;
+  const pRow = (x) => `<li class="${x.done ? 'is-done' : ''} ${x.date < today() && !x.done ? 'is-late' : ''}">
+      <span class="ag-date"><b>${x.date.slice(8, 10)}</b>${esc(new Date(`${x.date}T12:00`).toLocaleDateString('it-IT', { month: 'short' }))}</span>
+      <span class="ag-body"><b>${esc(x.what)}</b><small>F24 · codice ${esc(x.code)} · ${x.done ? 'pagato' : relDays(x.date)}</small></span>
+      <span class="ag-acts"><b class="f24-amt">${eur(x.amount)}</b>${x.done ? tag('Pagato', 'ok') : `<button class="btn-text" data-act="payF24" data-key="${esc(x.key)}" data-y="${x.date.slice(0, 4)}">Segna pagato</button>`}</span>
+    </li>`;
+  const regimeWarn = !M.isForfettario() ? '<p class="f-note">Il regime fiscale in Impostazioni è ordinario: questa pagina calcola le imposte del forfettario.</p>' : '';
+
+  return head({
+    kicker: ['06', 'Amministrazione'], title: 'Conti e imposte',
+    lead: 'Entrate e uscite dell\'anno, quanto mettere da parte e quando pagare gli F24 del regime forfettario. Sono stime: falle controllare al commercialista.',
+    actions: '<button class="btn btn-secondary" data-act="params">Parametri fiscali</button><button class="btn" data-act="newExp">Nuova spesa</button>',
+  })
+  + regimeWarn
+  + `<div class="toolbar">${chips('year', ys.map((v) => [String(v), String(v)]), String(y))}</div>`
+  + `<section class="kpis kpis--6" aria-label="Numeri dell'anno">
+      ${kpi(`Entrate ${y}`, eur0(sm.rev), 'fatture incassate', 'kpi--accent')}
+      ${kpi(`Uscite ${y}`, eur0(sm.out), `di cui ${eur0(sm.costs)} spese di lavoro`)}
+      ${kpi('Saldo di cassa', eur0(sm.cash), 'entrate meno uscite pagate', sm.cash < 0 ? 'kpi--warn' : '')}
+      ${kpi('Tasse e contributi', eur0(sm.tax + sm.contrib), `imposta ${eur0(sm.tax)} · INPS ${eur0(sm.contrib)}`)}
+      ${kpi('Da mettere da parte', `${String(sm.reservePct).replace('.', ',')}%`, 'di ogni euro incassato')}
+      ${kpi('Netto stimato', eur0(sm.net), 'entrate meno spese, tasse e INPS', sm.net < 0 ? 'kpi--warn' : '')}
+    </section>`
+  + `<div class="dash-grid">
+    <section class="card chart-card" aria-labelledby="io-t">
+      <div class="card-head"><h2 id="io-t">Entrate e uscite ${y}</h2><span class="card-meta"><i class="lg lg--in"></i>entrate <i class="lg lg--out"></i>uscite</span></div>
+      ${sm.rev || sm.out ? `<div class="chart chart--io" role="img" aria-label="Entrate e uscite mese per mese">${months.map((m, i) => `<div class="col" data-i="${i}"><span class="col-pair"><span class="col-bar" data-h="${m.inc / max}"><b>${m.inc ? eur0(m.inc) : ''}</b></span><span class="col-bar col-bar--out" data-h="${m.out / max}"><b>${m.out ? eur0(m.out) : ''}</b></span></span><small>${esc(m.label)}</small></div>`).join('')}</div>`
+        : empty('Quando segni le fatture come pagate e registri le spese, qui vedi l\'andamento mese per mese.')}
+    </section>
+    <section class="card" aria-labelledby="ct-t">
+      <div class="card-head"><h2 id="ct-t">Uscite per categoria</h2><span class="card-meta">${eur0(sm.out)}</span></div>
+      ${cats.length ? `<ul class="cat-list" role="list">${cats.map((c) => `<li><span class="cat-top"><span>${esc(c.label)}</span><b>${eur(c.value)}</b></span>${bar(c.value / catMax * 100)}</li>`).join('')}</ul>`
+        : empty('Nessuna spesa registrata.', '<button class="btn btn-sm" data-act="newExp">Aggiungi una spesa</button>')}
+    </section>
+  </div>`
+  + `<div class="detail-grid detail-grid--even">
+    <section class="card" aria-labelledby="tx-t">
+      <div class="card-head"><h2 id="tx-t">Come si calcolano le tasse ${y}</h2><span class="card-meta">regime forfettario</span></div>
+      <dl class="calc">
+        <div><dt>Incassi dell'anno</dt><dd>${eur(tb.rev)}</dd></div>
+        <div><dt>× coefficiente ${tb.coeff}%</dt><dd>${eur(tb.gross)}</dd></div>
+        <div><dt>- contributi INPS versati nell'anno</dt><dd>${eur(tb.inps)}</dd></div>
+        <div><dt>Reddito imponibile</dt><dd>${eur(tb.taxable)}</dd></div>
+        <div class="calc-tot"><dt>Imposta sostitutiva ${tb.rate}%</dt><dd>${eur(tb.tax)}</dd></div>
+        <div class="calc-tot"><dt>Contributi INPS sul reddito ${y}</dt><dd>${eur(tb.contrib.total)}</dd></div>
+      </dl>
+      <div class="limit">
+        <span class="cat-top"><span>Limite del forfettario</span><b>${eur0(lim.rev)} su ${eur0(lim.limit)}</b></span>${bar(lim.pct, lim.over ? 'bar--over' : '')}
+        <small class="muted">${lim.out ? 'Oltre 100.000 € si esce dal forfettario subito, dalla fattura che supera la soglia.' : lim.over ? 'Superati gli 85.000 €: dall\'anno prossimo si passa al regime ordinario.' : `Mancano ${eur0(Math.max(0, lim.limit - lim.rev))} al limite di quest'anno.`}</small>
+      </div>
+      <p class="muted calc-note">Le spese non si scaricano: il coefficiente ${tb.coeff}% le considera già in modo forfettario. ${y === p.startYear ? 'Primo anno: non si pagano acconti, il conto arriva tutto a giugno dell\'anno dopo insieme al primo acconto.' : ''}</p>
+    </section>
+    <section class="card" aria-labelledby="f24-t">
+      <div class="card-head"><h2 id="f24-t">F24 da pagare nel ${y}</h2><span class="card-meta">${toPay ? `${eur0(toPay)} da pagare` : 'tutto pagato'}</span></div>
+      ${sched.length ? `<ul class="agenda f24" role="list">${sched.map(pRow).join('')}</ul>` : empty(`Nessun F24 previsto nel ${y} con i dati di oggi.`)}
+      ${nextSched.length && y >= now ? `<details class="f24-next"><summary>Anteprima ${y + 1}: ${eur0(nextSched.reduce((a, x) => a + x.amount, 0))}</summary><ul class="agenda f24" role="list">${nextSched.map(pRow).join('')}</ul></details>` : ''}
+    </section>
+  </div>`
+  + `<section class="card"><div class="card-head"><h2>Uscite ${y}</h2><span class="card-meta">${pl(expenses.length, 'spesa', 'spese')}</span></div>
+      ${table([
+        { label: 'Data', get: (e) => `<span class="mono">${fdate(e.date)}</span>` },
+        { label: 'Descrizione', get: (e) => `<b class="cell-title">${esc(e.description)}</b><small class="cell-sub">${esc(e.supplier || '')}</small>` },
+        { label: 'Categoria', get: (e) => tag(F.catLabel(e.category), F.FISCAL_CATS.includes(e.category) ? 'info' : 'muted') },
+        { label: 'Importo', cls: 'num', get: (e) => `<b>${eur(e.amount)}</b>` },
+        { label: '', cls: 'act', get: (e) => `<span class="row-acts"><button class="btn-text" data-act="editExp" data-id="${e.id}">Modifica</button><button class="btn-text" data-act="dupExp" data-id="${e.id}">Duplica</button><button class="btn-text btn-text--danger" data-act="delExp" data-id="${e.id}">Elimina</button></span>` },
+      ], expenses, { emptyText: `Nessuna spesa nel ${y}. Registra abbonamenti, hosting, attrezzatura e gli F24 pagati.` })}
+    </section>`
+  + `<section class="card"><div class="card-head"><h2>Entrate ${y}</h2><a class="lnk" href="#/fatture">Fatture</a></div>
+      ${table([
+        { label: 'Incassata il', get: (i) => `<span class="mono">${fdate(i.paidDate || i.date)}</span>` },
+        { label: 'Cliente e descrizione', get: (i) => `<b class="cell-title">${esc(M.clientName(i.clientId))}</b><small class="cell-sub">${esc(i.number || '')} · ${esc(i.description || '')}</small>` },
+        { label: 'Importo', cls: 'num', get: (i) => `<b>${eur(M.invoiceTotal(i))}</b>` },
+      ], incomes, { rowHref: () => '#/fatture', emptyText: 'Le entrate sono le fatture segnate come pagate: compaiono qui da sole.' })}
+    </section>`
+  + `<section class="card rules"><div class="card-head"><h2>Cosa prevede la legge, in breve</h2><span class="card-meta">regime forfettario, L. 190/2014</span></div>
+      <ul class="rules-list" role="list">
+        <li><b>Niente IVA</b> sulle fatture, con la dicitura dell'art. 1, commi 54-89, L. 190/2014. Sulle fatture sopra 77,47 € va la marca da bollo da 2 €, versata con F24 per trimestre (codici 2521-2524).</li>
+        <li><b>Tasse sugli incassi</b>: incassi × coefficiente di redditività (67% per il software) meno i contributi INPS versati, per l'aliquota del 5% nei primi 5 anni (se non avevi già la stessa attività nei 3 anni prima) o del 15%.</li>
+        <li><b>Limiti</b>: fino a 85.000 € di incassi l'anno (il primo anno in proporzione ai giorni). Oltre 100.000 € si esce subito.</li>
+        <li><b>Quando si paga</b>: entro il 30 giugno saldo dell'anno prima e primo acconto, entro il 30 novembre secondo acconto (codici 1792, 1790, 1791). Si può pagare a luglio con lo 0,40% in più. Acconti zero sotto 51,65 €, in un'unica rata a novembre sotto 257,52 €.</li>
+        <li><b>INPS</b>: con la Gestione Separata il 26,07% del reddito, con saldo e acconti (40% + 40%) alle stesse date delle tasse. Artigiani e commercianti: rate fisse il 16 maggio, 20 agosto, 16 novembre e 16 febbraio più la parte sul reddito oltre il minimale; si può chiedere la riduzione del 35%.</li>
+        <li><b>Primo anno</b>: nessun acconto. A giugno dell'anno dopo arrivano insieme il saldo del primo anno e il primo acconto del secondo: conviene accantonare da subito.</li>
+        <li><b>Dichiarazione</b>: Modello Redditi PF (quadro LM) entro il 31 ottobre. Le date che cadono di sabato o domenica slittano al lunedì.</li>
+      </ul>
+      <p class="muted">Le fonti consultate non sono tutte d'accordo sulla divisione degli acconti (50/50 o 40/60) e ogni anno i decreti possono spostare le date: nei Parametri fiscali puoi cambiare percentuali e aliquote. Le cifre di questa pagina sono stime da verificare con il commercialista.</p>
+    </section>`;
+}
+function bindConti(view) {
+  bindListUi(view, 'conti');
+  bindRows(view);
+  applyVars(view);
+  actions(view, {
+    newExp: () => editExpense(null, { date: today() }),
+    editExp: (d) => editExpense(d.id),
+    dupExp: (d) => { const e = db.get('expenses', d.id); return editExpense(null, { ...e, id: undefined, createdAt: undefined, f24Key: undefined, date: today() }); },
+    delExp: (d) => del('expenses', d.id, 'questa spesa', '#/conti'),
+    params: async () => {
+      const cur = F.taxParams();
+      const data = await formDialog({ title: 'Parametri fiscali', fields: F.taxFields(), data: { ...cur, rate: String(cur.rate) }, extra: '<p class="f-note">Valori iniziali per chi sviluppa software in Gestione Separata. Se ti iscrivi come artigiano o commerciante, inserisci il contributo fisso e il reddito minimale della circolare INPS dell\'anno.</p>' });
+      if (!data) return;
+      data.rate = Number(data.rate);
+      await db.save('settings', { ...M.settings(), tax: { ...(M.settings().tax || {}), ...data } });
+      toast('Parametri salvati');
+      render();
+    },
+    payF24: async (d) => {
+      const x = F.schedule(Number(d.y)).find((s) => s.key === d.key);
+      if (!x) return;
+      await editExpense(null, { description: `F24 ${x.what}`, date: x.date < today() ? x.date : today(), amount: x.amount, category: x.kind, supplier: 'Agenzia delle Entrate', notes: `Codice ${x.code}`, f24Key: x.key });
+    },
   });
 }
 
@@ -949,7 +1096,7 @@ const settingsFields = [
 ];
 function settingsPage() {
   const s = M.settings();
-  return head({ kicker: ['07', 'Studio'], title: 'Impostazioni', lead: 'Dati che compaiono sui preventivi, listino e copie di sicurezza.' })
+  return head({ kicker: ['08', 'Studio'], title: 'Impostazioni', lead: 'Dati che compaiono sui preventivi, listino e copie di sicurezza.' })
     + `<form class="card" id="setForm" novalidate><div class="card-head"><h2>Dati dello studio</h2></div>
         <div class="form-grid">${settingsFields.map((f) => fieldHtml(f, s[f.k])).join('')}</div>
         <div class="card-foot"><button class="btn">Salva i dati</button></div></form>
@@ -1075,6 +1222,7 @@ export const routes = [
   { path: '/manutenzioni/:id', nav: 'manutenzioni', title: 'Manutenzione', render: resetDraft(maintDetail), bind: bindMaint },
   { path: '/fatture', nav: 'fatture', title: 'Fatture e incassi', render: resetDraft(invoicesList), bind: bindInvoices },
   { path: '/fatture/:id', nav: 'fatture', title: 'Fatture e incassi', render: resetDraft(invoicesList), bind: bindInvoices },
+  { path: '/conti', nav: 'conti', title: 'Conti e imposte', render: resetDraft(conti), bind: bindConti },
   { path: '/scadenze', nav: 'scadenze', title: 'Scadenze', render: resetDraft(deadlines), bind: bindDeadlines },
   { path: '/impostazioni', nav: 'impostazioni', title: 'Impostazioni', render: resetDraft(settingsPage), bind: bindSettings },
 ];
