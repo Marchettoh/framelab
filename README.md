@@ -19,6 +19,7 @@ prezzi.html             listino siti web e manutenzione, calcolatore, FAQ
 privacy-policy.html     informativa privacy (bozza da validare)
 cookie-policy.html      cookie policy (bozza da validare)
 404.html                pagina di errore (percorsi assoluti)
+admin/                  area riservata (gestionale clienti, Firebase): vedi docs/area-admin.md
 styles.css              stili: token, componenti, responsive, stampa
 main.js                 miglioramenti progressivi: menu, carosello, form, reveal, banner
 assets/fonts, assets/img  font e screenshot dei prodotti

@@ -1,0 +1,49 @@
+# Area riservata (gestionale) — /admin/
+
+Gestionale interno di Frame Lab: clienti, preventivi, lavori, manutenzioni, fatture e incassi, scadenze, impostazioni.
+Si apre da **www.framelabweb.it/admin/** oppure cliccando il badge **"Verona"** (pallino verde) in cima alla home.
+
+## Come funziona
+
+- Frontend: HTML, CSS e JavaScript vanilla in `admin/` (moduli ES, nessuna dipendenza, nessuna build), stessa grafica del sito.
+- Login: **Firebase Authentication** (email e password), chiamato via REST: nessuno script esterno, la CSP resta `script-src 'self'`.
+- Dati: **Cloud Firestore**, via REST. Le regole in `admin/firestore.rules` lasciano leggere e scrivere **solo** gli utenti il cui UID è nella collezione `admins`. Senza quella riga, anche con email e password valide, non si vede niente.
+- La configurazione in `admin/js/config.js` (apiKey e projectId) **non è segreta**: identifica solo il progetto. La protezione vera sono le regole.
+- Pagina esclusa dai motori di ricerca (`noindex` e `Disallow: /admin/` in robots.txt).
+
+## Collegare Firebase (una volta sola, circa 10 minuti)
+
+1. **Progetto**: su https://console.firebase.google.com crea un progetto (es. `framelab-admin`) o usane uno esistente. Piano gratuito Spark sufficiente.
+2. **App web**: Impostazioni progetto → Le tue app → aggiungi app Web. Copia `apiKey` e `projectId` in `admin/js/config.js`.
+3. **Authentication** → Metodo di accesso → attiva **Email/password**. Poi Utenti → **Aggiungi utente** con la tua email e una password lunga.
+   Consigliato: Authentication → Impostazioni → Azioni utente → **disattiva "Abilita creazione"** (così nessuno può registrarsi da solo).
+4. **Firestore Database** → Crea database (modalità produzione, regione `eur3` o `europe-west`).
+   - Scheda **Regole**: incolla il contenuto di `admin/firestore.rules` e pubblica.
+   - Scheda **Dati**: crea la collezione `admins` con un documento il cui **ID è l'UID** del tuo utente (lo trovi in Authentication → Utenti). Un campo qualsiasi, es. `email: info@framelabweb.it`.
+5. Consigliato: Google Cloud Console → API e servizi → Credenziali → chiave API del browser → restrizione **Referrer HTTP** a `https://www.framelabweb.it/*` e `http://localhost:*/*`.
+
+Fatto questo, il login in `/admin/` funziona e i dati si salvano su Firestore.
+
+## Modalità prova
+
+Finché `config.js` è vuoto, aprendo `/admin/` da **localhost** compare "Entra in prova": dati salvati solo nel browser, utile per provare il gestionale. Online, senza configurazione, la pagina mostra solo l'avviso "Area non ancora collegata".
+
+## Cose da sapere
+
+- **Fatture**: è un registro per seguire numeri, scadenze e incassi. La fattura elettronica va emessa e inviata allo SdI con il software di fatturazione.
+- **Preventivi**: "Anteprima e PDF" apre il documento impaginato; "Stampa o salva PDF" usa la stampa del browser (scegli "Salva come PDF"). P.IVA, PEC e IBAN dello studio si inseriscono in Impostazioni: finché mancano, sul PDF compare un avviso rosso.
+- **Listino** precaricato con i prezzi approvati il 2026-12-01 (IVA esclusa), modificabile in Impostazioni.
+- **Copia di sicurezza**: Impostazioni → "Scarica i dati" salva tutto in un file JSON; "Importa da file" lo ripristina.
+- Sessione: senza "Ricordami" si chiude con la scheda del browser.
+
+## Collegamento con Agendly
+
+In **Impostazioni → Collega Agendly** si entra con l'account di Agendly (progetto Firebase separato `agendly-372bf`, sempre via REST). Da quel momento:
+
+- **Nuovo impegno** (Panoramica, scheda cliente, lavoro, manutenzione, Scadenze) crea la voce direttamente in Agendly, categoria "lavoro", con notifica push: la invia la Cloud Function dei promemoria di Agendly.
+- Si sceglie dove vanno i nuovi impegni: agenda personale o uno spazio di Agendly (in uno spazio Lavoro l'impegno è assegnato a sé, visibilità "assegnati").
+- Gli impegni di Agendly compaiono in **Scadenze** e **Panoramica**; quelli creati dal gestionale restano legati al cliente (collezione `appointments`) e compaiono nella sua scheda.
+- Ogni scadenza automatica (consegne, rate, rinnovi, domini) ha il pulsante **→ Agendly** per trasformarla in promemoria.
+- Valgono le regole di Agendly: il gestionale può fare solo ciò che quell'account può fare nell'app.
+- Se in Agendly entri con Google, "Crea una password" invia l'email per aggiungere una password allo stesso account.
+- La sessione di Agendly resta salvata in questo browser finché non premi "Scollega".

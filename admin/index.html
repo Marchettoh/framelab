@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; form-action 'none'; base-uri 'self'; object-src 'none'" />
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Area riservata · Frame Lab</title>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="../icons/favicon-32.png" sizes="32x32" type="image/png" />
+  <meta name="theme-color" content="#0B1020" />
+  <link rel="preload" href="../assets/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="admin.css" />
+  <script type="module" src="js/app.js"></script>
+</head>
+<body data-state="boot">
+  <svg width="0" height="0" class="sr-only" aria-hidden="true" focusable="false">
+    <symbol id="fl-mark" viewBox="0 0 64 64">
+      <g transform="skewX(-10)" fill="none" stroke-width="12" stroke-linejoin="round">
+        <path d="M58 14H32Q18 14 18 26V33" stroke="currentColor"/>
+        <path d="M46 41H18V56" stroke="#7C3AED"/>
+      </g>
+    </symbol>
+  </svg>
+
+  <noscript><p class="noscript">L'area riservata richiede JavaScript attivo.</p></noscript>
+
+  <!-- ===================== LOGIN ===================== -->
+  <main class="login on-dark" id="login" aria-labelledby="loginTitle">
+    <div class="login-bg" aria-hidden="true">
+      <div class="glow glow-1"></div><div class="glow glow-2"></div><div class="glow glow-3"></div>
+      <div class="login-grid"></div>
+      <svg class="login-mark" viewBox="0 0 64 64">
+        <g transform="skewX(-10)" fill="none" stroke-width="12" stroke-linejoin="round">
+          <path class="lm-a" d="M58 14H32Q18 14 18 26V33" pathLength="1"/>
+          <path class="lm-b" d="M46 41H18V56" pathLength="1"/>
+        </g>
+      </svg>
+    </div>
+
+    <div class="login-wrap">
+      <a href="../" class="login-back">← Torna al sito</a>
+      <div class="login-card">
+        <div class="login-brand">
+          <svg class="brand-mark" aria-hidden="true"><use href="#fl-mark"/></svg>
+          <span class="brand-word">FRAME LAB</span>
+        </div>
+        <p class="index"><span class="index-num">//</span> Area riservata</p>
+        <h1 id="loginTitle">Bentornato <span class="accent">in studio.</span></h1>
+        <p class="login-lead">Clienti, preventivi, lavori e manutenzioni in un unico posto.</p>
+
+        <p class="login-error" id="loginError" role="alert" hidden></p>
+
+        <form id="loginForm" class="login-form" novalidate>
+          <label class="lf" for="email"><span>Email</span>
+            <input id="email" name="email" type="email" autocomplete="username" required spellcheck="false" />
+          </label>
+          <label class="lf" for="password"><span>Password</span>
+            <span class="pw">
+              <input id="password" name="password" type="password" autocomplete="current-password" required />
+              <button type="button" class="pw-toggle" id="pwToggle" aria-pressed="false" aria-controls="password">Mostra</button>
+            </span>
+          </label>
+          <div class="lf-row">
+            <label class="remember"><input type="checkbox" name="remember" /> <span>Ricordami su questo dispositivo</span></label>
+            <button type="button" class="link-btn" id="forgot">Password dimenticata</button>
+          </div>
+          <button type="submit" class="btn btn-glow btn-block">Entra <span class="arrow" aria-hidden="true">→</span></button>
+        </form>
+
+        <div class="login-setup" id="loginSetup" hidden>
+          <p><b>Area non ancora collegata.</b> Manca la configurazione di Firebase: vedi <code>docs/area-admin.md</code> nel repository.</p>
+        </div>
+
+        <div class="demo-box" id="demoBox" hidden>
+          <p><b>Modalità prova.</b> Firebase non è ancora configurato: su questo computer puoi provare il gestionale con dati salvati solo nel browser.</p>
+          <div class="demo-actions">
+            <button type="button" class="btn btn-glow" id="demoEnter">Entra in prova</button>
+            <button type="button" class="btn btn-secondary" id="demoSeed">Entra con dati di esempio</button>
+          </div>
+        </div>
+      </div>
+      <p class="login-foot">Accesso protetto · Solo personale Frame Lab</p>
+    </div>
+  </main>
+
+  <div class="loading" id="loading" role="status" aria-live="polite">
+    <svg class="brand-mark loading-mark" aria-hidden="true"><use href="#fl-mark"/></svg>
+    <span>Carico i dati…</span>
+  </div>
+
+  <!-- ===================== APP ===================== -->
+  <div class="app" id="app">
+    <aside class="side on-dark" id="side" aria-label="Menu dell'area riservata">
+      <a href="#/" class="side-brand">
+        <svg class="brand-mark" aria-hidden="true"><use href="#fl-mark"/></svg>
+        <span><span class="brand-word">FRAME LAB</span><small>Gestionale</small></span>
+      </a>
+      <nav class="side-nav" aria-label="Sezioni">
+        <a href="#/" data-nav="home"><span class="sn-num">00</span>Panoramica</a>
+        <a href="#/clienti" data-nav="clienti"><span class="sn-num">01</span>Clienti</a>
+        <a href="#/preventivi" data-nav="preventivi"><span class="sn-num">02</span>Preventivi</a>
+        <a href="#/lavori" data-nav="lavori"><span class="sn-num">03</span>Lavori</a>
+        <a href="#/manutenzioni" data-nav="manutenzioni"><span class="sn-num">04</span>Manutenzioni</a>
+        <a href="#/fatture" data-nav="fatture"><span class="sn-num">05</span>Fatture e incassi</a>
+        <a href="#/scadenze" data-nav="scadenze"><span class="sn-num">06</span>Scadenze</a>
+        <a href="#/impostazioni" data-nav="impostazioni"><span class="sn-num">07</span>Impostazioni</a>
+      </nav>
+      <div class="side-foot">
+        <span class="demo-badge" id="demoBadge" hidden>Dati di prova, solo in questo browser</span>
+        <span class="side-user" id="userEmail"></span>
+        <div class="side-links">
+          <a href="../" target="_blank" rel="noopener">Apri il sito</a>
+          <button type="button" id="logout">Esci</button>
+        </div>
+        <small class="side-copy">© <span id="year">2026</span> Frame Lab · Verona</small>
+      </div>
+    </aside>
+    <div class="scrim" id="scrim" aria-hidden="true"></div>
+
+    <div class="main">
+      <header class="topbar">
+        <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="side"><span class="bars" aria-hidden="true"></span><span class="sr-only">Menu</span></button>
+        <div class="search">
+          <label for="globalSearch" class="sr-only">Cerca in tutto il gestionale</label>
+          <input type="search" id="globalSearch" placeholder="Cerca clienti, preventivi, lavori…" autocomplete="off" />
+          <kbd aria-hidden="true">/</kbd>
+          <div class="search-results" id="searchResults" hidden></div>
+        </div>
+        <div class="quick">
+          <a class="btn btn-sm" href="#/preventivi/nuovo">+ Preventivo</a>
+        </div>
+      </header>
+      <main class="view" id="view" tabindex="-1"></main>
+    </div>
+  </div>
+</body>
+</html>

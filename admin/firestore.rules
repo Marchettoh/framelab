@@ -1,0 +1,24 @@
+rules_version = '2';
+
+// Frame Lab admin area: only accounts listed in /admins/{uid} can read or write.
+// Deploy from Firebase console > Firestore > Rules (paste this file) or with the Firebase CLI.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // Allowlist: created by hand in the console, never writable from the web.
+    match /admins/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    match /{collection}/{docId} {
+      allow read, write: if isAdmin()
+        && collection in ['clients', 'quotes', 'projects', 'maintenances', 'invoices', 'deadlines', 'appointments', 'settings'];
+    }
+  }
+}
