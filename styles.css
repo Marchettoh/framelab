@@ -545,7 +545,6 @@ html:not(.js) .carousel-track { scrollbar-width: thin; scrollbar-color: var(--li
 .work-media--nexogo { background: radial-gradient(130% 95% at 50% 25%, rgba(255, 106, 0, .32) 0%, rgba(20, 14, 8, 0) 55%), #0E1428; }
 .work-media--gestora { background: radial-gradient(130% 95% at 50% 25%, rgba(52, 92, 245, .38) 0%, rgba(10, 16, 40, 0) 55%), #0E1428; }
 .work-media--cashflow { background: radial-gradient(130% 95% at 50% 25%, rgba(46, 213, 145, .30) 0%, rgba(8, 26, 20, 0) 55%), #0E1428; }
-.work-media--turbomastin { background: radial-gradient(130% 95% at 50% 25%, rgba(40, 75, 84, .55) 0%, rgba(10, 22, 26, 0) 60%), #0E1428; }
 .work-media--placeholder {
   display: grid;
   place-items: center;
@@ -1325,7 +1324,6 @@ h1, h2, h3 { font-weight: 800; letter-spacing: -0.03em; }
 .pc-visual--nexogo { background: radial-gradient(120% 100% at 50% 0%, rgba(255, 106, 0, .30), rgba(14, 20, 40, 0) 60%), #0E1428; }
 .pc-visual--gestora { background: radial-gradient(120% 100% at 50% 0%, rgba(52, 92, 245, .38), rgba(14, 20, 40, 0) 60%), #0E1428; }
 .pc-visual--cashflow { background: radial-gradient(120% 100% at 50% 0%, rgba(46, 213, 145, .28), rgba(14, 20, 40, 0) 60%), #0E1428; }
-.pc-visual--turbomastin { background: radial-gradient(120% 100% at 50% 0%, rgba(56, 120, 134, .45), rgba(14, 20, 40, 0) 60%), #0E1428; }
 .pc-visual--bloom { background: radial-gradient(120% 100% at 50% 0%, rgba(95, 174, 151, .36), rgba(14, 20, 40, 0) 60%), #0E1428; }
 .pc-visual--agendly { background: radial-gradient(120% 100% at 50% 0%, rgba(37, 99, 235, .42), rgba(14, 20, 40, 0) 60%), #0E1428; }
 .pc-visual--kairo {
@@ -1435,6 +1433,11 @@ h1, h2, h3 { font-weight: 800; letter-spacing: -0.03em; }
 .product-card--cta p { color: rgba(255, 255, 255, .88); margin-top: .4rem; }
 .product-card--cta .btn { --btn-bg: var(--white); --btn-fg: var(--navy); --btn-border: var(--white); flex: none; }
 .product-card--cta .btn:hover { --btn-bg: var(--paper); --btn-border: var(--paper); }
+/* CTA a mezza larghezza: affianca l'ultima card quando le card prodotto sono dispari */
+@media (min-width: 641px) {
+  .product-card--cta-half { grid-column: auto; flex-direction: column; align-items: flex-start; justify-content: center; }
+  .product-card--cta-half > div { flex: none; }
+}
 
 @media (prefers-reduced-motion: no-preference) {
   .mini-page { animation: page-scroll 20s ease-in-out 1s infinite; }
