@@ -1060,13 +1060,13 @@ function conti() {
         <div><dt>- contributi INPS versati nell'anno</dt><dd>${eur(tb.inps)}</dd></div>
         <div><dt>Reddito imponibile</dt><dd>${eur(tb.taxable)}</dd></div>
         <div class="calc-tot"><dt>Imposta sostitutiva ${tb.rate}%</dt><dd>${eur(tb.tax)}</dd></div>
-        <div class="calc-tot"><dt>Contributi INPS sul reddito ${y}</dt><dd>${eur(tb.contrib.total)}</dd></div>
+        <div class="calc-tot"><dt>Contributi INPS sul reddito ${y}${p.inps === 'separata' ? ` (${String(F.inpsRateOf(p)).replace('.', ',')}%)` : ''}</dt><dd>${eur(tb.contrib.total)}</dd></div>
       </dl>
       <div class="limit">
         <span class="cat-top"><span>Limite del forfettario</span><b>${eur0(lim.rev)} su ${eur0(lim.limit)}</b></span>${bar(lim.pct, lim.over ? 'bar--over' : '')}
         <small class="muted">${lim.out ? 'Oltre 100.000 € si esce dal forfettario subito, dalla fattura che supera la soglia.' : lim.over ? 'Superati gli 85.000 €: dall\'anno prossimo si passa al regime ordinario.' : `Mancano ${eur0(Math.max(0, lim.limit - lim.rev))} al limite di quest'anno.`}</small>
       </div>
-      <p class="muted calc-note">Le spese non si scaricano: il coefficiente ${tb.coeff}% le considera già in modo forfettario. ${y === p.startYear ? 'Primo anno: non si pagano acconti, il conto arriva tutto a giugno dell\'anno dopo insieme al primo acconto.' : ''}</p>
+      <p class="muted calc-note">Le spese non si scaricano: il coefficiente ${tb.coeff}% le considera già in modo forfettario. ${p.inps === 'separata' && p.otherCover ? 'Aliquota ridotta al 24% perché hai già un\'altra previdenza obbligatoria (lavoro dipendente): se il rapporto finisce, togli la spunta nei Parametri fiscali. ' : ''}${y === p.startYear ? 'Primo anno: non si pagano acconti, il conto arriva tutto a giugno dell\'anno dopo insieme al primo acconto.' : ''}</p>
     </section>
     <section class="card" aria-labelledby="f24-t">
       <div class="card-head"><h2 id="f24-t">F24 da pagare nel ${y}</h2><span class="card-meta">${toPay ? `${eur0(toPay)} da pagare` : 'tutto pagato'}</span></div>
@@ -1096,7 +1096,8 @@ function conti() {
         <li><b>Tasse sugli incassi</b>: incassi × coefficiente di redditività (67% per il software) meno i contributi INPS versati, per l'aliquota del 5% nei primi 5 anni (se non avevi già la stessa attività nei 3 anni prima) o del 15%.</li>
         <li><b>Limiti</b>: fino a 85.000 € di incassi l'anno (il primo anno in proporzione ai giorni). Oltre 100.000 € si esce subito.</li>
         <li><b>Quando si paga</b>: entro il 30 giugno saldo dell'anno prima e primo acconto, entro il 30 novembre secondo acconto (codici 1792, 1790, 1791). Si può pagare a luglio con lo 0,40% in più. Acconti zero sotto 51,65 €, in un'unica rata a novembre sotto 257,52 €.</li>
-        <li><b>INPS</b>: con la Gestione Separata il 26,07% del reddito, con saldo e acconti (40% + 40%) alle stesse date delle tasse. Artigiani e commercianti: rate fisse il 16 maggio, 20 agosto, 16 novembre e 16 febbraio più la parte sul reddito oltre il minimale; si può chiedere la riduzione del 35%.</li>
+        <li><b>Se sei anche dipendente</b>: il forfettario si può usare se l'anno prima i redditi da lavoro dipendente o pensione non hanno superato 35.000 € (soglia confermata per il 2025 e il 2026, il controllo si ripete ogni anno; non conta se il rapporto è cessato). Non puoi fatturare soprattutto al tuo datore di lavoro, o a chi lo è stato negli ultimi 2 anni. La Gestione Separata scende al 24%.</li>
+        <li><b>INPS</b>: con la Gestione Separata il 26,07% del reddito (24% se hai già un'altra previdenza obbligatoria, per esempio da dipendente), con saldo e acconti (40% + 40%) alle stesse date delle tasse. Artigiani e commercianti: rate fisse il 16 maggio, 20 agosto, 16 novembre e 16 febbraio più la parte sul reddito oltre il minimale; si può chiedere la riduzione del 35%.</li>
         <li><b>Primo anno</b>: nessun acconto. A giugno dell'anno dopo arrivano insieme il saldo del primo anno e il primo acconto del secondo: conviene accantonare da subito.</li>
         <li><b>Dichiarazione</b>: Modello Redditi PF (quadro LM) entro il 31 ottobre. Le date che cadono di sabato o domenica slittano al lunedì.</li>
       </ul>
@@ -1162,7 +1163,7 @@ function settingsPage() {
       <section class="card"><div class="card-head"><h2>Listino</h2><span class="card-meta">${M.isForfettario() ? 'Senza IVA, regime forfettario' : 'IVA esclusa'}</span></div>
         <div class="items" id="plist">
           <div class="items-head items-head--pl" aria-hidden="true"><span>Voce</span><span>Prezzo</span><span></span></div>
-          ${(s.pricelist || []).map((p, i) => `<div class="item item--pl" data-row="${i}">
+          ${(s.pricelist || []).map((p, i) => `<div class="item item--pl" data-row="${i}" data-id="${esc(p.id || '')}">
             <label><span class="sr-only">Voce</span><input data-k="name" value="${esc(p.name)}"></label>
             <label><span class="sr-only">Prezzo</span><input type="number" step="0.01" data-k="price" value="${esc(p.price)}"></label>
             <button type="button" class="item-del" data-act="plDel" data-i="${i}" aria-label="Rimuovi voce">×</button></div>`).join('')}
@@ -1221,7 +1222,7 @@ function bindSettings(view) {
     toast('Dati salvati');
     render();
   });
-  const readList = () => $$('.item--pl', view).map((r) => ({ id: uid(), name: r.querySelector('[data-k=name]').value.trim(), price: Number(r.querySelector('[data-k=price]').value) || 0 })).filter((p) => p.name);
+  const readList = () => $$('.item--pl', view).map((r) => ({ id: r.dataset.id || uid(), name: r.querySelector('[data-k=name]').value.trim(), price: Number(r.querySelector('[data-k=price]').value) || 0 })).filter((p) => p.name);
   const saveList = async (pricelist, msg) => { await db.save('settings', { ...M.settings(), pricelist }); toast(msg); render(); };
   actions(view, {
     plAdd: () => saveList([...readList(), { id: uid(), name: 'Nuova voce', price: 0 }], 'Voce aggiunta'),

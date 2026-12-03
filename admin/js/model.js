@@ -33,7 +33,14 @@ export const DEFAULT_PRICELIST = [
   { id: 'ora', name: 'Ora di lavoro extra', price: 45 },
   { id: 'base', name: 'Manutenzione Base (mese)', price: 30 },
   { id: 'plus', name: 'Manutenzione Plus (mese)', price: 60 },
+  // Landing pages, added 2026-12-03 (same prices as prezzi.html).
+  { id: 'landing', name: 'Landing page (una pagina per campagna)', price: 490 },
+  { id: 'landing-ads', name: 'Landing + annunci Meta (avvio)', price: 890 },
+  { id: 'ads', name: 'Gestione annunci Meta (mese, minimo 3 mesi, budget a parte)', price: 290 },
 ];
+// Bump when DEFAULT_PRICELIST gains items: saved lists get the new ones once.
+export const PRICELIST_REV = 2;
+const PRICELIST_ADDED = { 2: ['landing', 'landing-ads', 'ads'] };
 export const PLANS = {
   base: { label: 'Base', fee: 30, minutes: 30 },
   plus: { label: 'Plus', fee: 60, minutes: 120 },
@@ -83,6 +90,19 @@ export function settings() {
     pricelist: DEFAULT_PRICELIST,
     ...s,
   };
+  // Saved price lists predate new default items: add the missing ones once.
+  const rev = Number(s.pricelistRev) || 1;
+  if (rev < PRICELIST_REV && Array.isArray(s.pricelist)) {
+    const list = [...s.pricelist];
+    for (let r = rev + 1; r <= PRICELIST_REV; r++) {
+      for (const id of PRICELIST_ADDED[r] || []) {
+        const item = DEFAULT_PRICELIST.find((x) => x.id === id);
+        if (item && !list.some((x) => x.id === id || x.name === item.name)) list.push(item);
+      }
+    }
+    out.pricelist = list;
+  }
+  out.pricelistRev = PRICELIST_REV;
   // Old default note said "Prezzi IVA esclusa": not true in regime forfettario.
   if (out.taxRegime !== 'ordinario' && typeof out.quoteNotes === 'string') out.quoteNotes = out.quoteNotes.replace(/^Prezzi IVA esclusa\.\s*/, '');
   return out;
