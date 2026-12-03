@@ -51,6 +51,15 @@
 @keyframes lp-on { 0% { opacity: 0; transform: scale(.94); } 30% { opacity: .5; } 34% { opacity: .1; } 60%, 100% { opacity: 1; transform: none; } }
 @keyframes lp-floor { to { transform: perspective(520px) rotateX(62deg) translateY(60px); } }
 
+/* F in 3D (assets/js/f3d.js): sostituisce il neon solo quando WebGL e' pronto */
+.lp-f3d { position: absolute; left: -12%; top: -12%; width: 124%; height: 150%; opacity: 0; touch-action: pan-y; cursor: grab; }
+.lp-f3d:active { cursor: grabbing; }
+.lp-neon.is-3d .lp-f3d { opacity: 1; }
+.lp-neon.is-3d .neon-mark { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .lp-f3d, .neon-mark { transition: opacity .9s var(--ease); }
+}
+
 /* ---------- Preventivo lampo ---------- */
 .lp-quick-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: start; }
 .qq-opts { display: grid; gap: .7rem; margin-top: 2rem; }
