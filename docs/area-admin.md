@@ -62,3 +62,10 @@ In **Impostazioni → Collega Agendly** si entra con l'account di Agendly (proge
 - Nella scheda di ogni lavoro: **Stile e palette** (fino a 3 proposte da 10 palette pronte o personalizzate, anteprima del sito su computer e telefono con i colori scelti, stile dei titoli, "Scelta dal cliente") e **Materiali dal cliente** (checklist per gruppi con stato Da chiedere / Richiesto / Ricevuto / Non serve, note, voci extra, richiesta da copiare o inviare su WhatsApp o email).
 - **Presentazione per il cliente** (`#/lavori/{id}/presentazione`): copertina, proposte con anteprima e codici colore, elenco dei materiali mancanti; si stampa o si salva in PDF.
 - I dati stanno nel campo `brief` del documento del lavoro: nessuna nuova collezione, le regole Firestore non cambiano.
+
+## Contratto dal preventivo
+
+- Su un preventivo **accettato** compare "Crea il contratto": si scelgono le condizioni (consegna, giri di modifiche, garanzia, penale, recesso, NDA, allegato privacy, manutenzione) e si apre il contratto in `#/preventivi/{id}/contratto`, da stampare o salvare in PDF.
+- Il testo parte dalle bozze in `contratti/` (sito web, manutenzione, art. 28 GDPR), adattato al forfettario e ai dati di Impostazioni (titolare, P.IVA, C.F., PEC, IBAN, REA). Con un cliente privato cambia le clausole da consumatore.
+- Stati: bozza, inviato, firmato (data, modo di firma, dove si trova il file). Il contratto è salvato nel campo `contract` del preventivo: le regole Firestore non cambiano.
+- **Da far rivedere a un avvocato prima dell'uso.**

@@ -72,7 +72,7 @@ export function settings() {
   const s = db.get('settings', 'main') || {};
   const out = {
     id: 'main',
-    company: 'Frame Lab',
+    company: 'Frame Lab', owner: 'Marco Dalla Via', rea: '',
     vat: '', taxCode: '', address: 'Verona', email: 'info@framelabweb.it', phone: '+39 375 520 6422',
     pec: '', iban: '', website: 'www.framelabweb.it',
     taxRegime: 'forfettario', vatRate: 22, stampCharge: true,
