@@ -1,4 +1,4 @@
-# Area riservata (gestionale) — /admin/
+# Area riservata (gestionale) - /admin/
 
 Gestionale interno di Frame Lab: clienti, preventivi, lavori, manutenzioni, fatture e incassi, scadenze, impostazioni.
 Si apre da **www.framelabweb.it/admin/** oppure cliccando il badge **"Verona"** (pallino verde) in cima alla home.
