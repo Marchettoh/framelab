@@ -129,10 +129,13 @@ async function newMaintenance(defaults = {}) {
 }
 async function editInvoice(id, defaults = {}) {
   if (!needClients()) return;
-  const inv = id ? db.get('invoices', id) : { number: M.nextNumber('invoices', 'FT'), dueDate: addDays(today(), M.settings().invoiceDueDays), ...defaults };
+  const s = M.settings();
+  const inv = id ? db.get('invoices', id) : { number: M.nextNumber('invoices', 'FT'), dueDate: addDays(today(), s.invoiceDueDays), regime: s.taxRegime, stampCharge: s.stampCharge, ...defaults };
+  const f = M.fiscal(inv);
+  const fields = M.invoiceFields(inv);
   const data = await formDialog({
-    title: id ? `Fattura ${inv.number}` : 'Nuova fattura', fields: M.invoiceFields(), data: inv,
-    extra: '<p class="f-note">Questo è il registro per seguire incassi e scadenze. La fattura elettronica va emessa e inviata allo SdI con il tuo software di fatturazione.</p>',
+    title: id ? `Fattura ${inv.number}` : 'Nuova fattura', fields, data: inv,
+    extra: `<p class="f-note">Questo è il registro per seguire incassi e scadenze. La fattura elettronica va emessa e inviata allo SdI con il tuo software di fatturazione.${f.forf ? ` Regime forfettario: niente IVA, e sopra ${eur(M.STAMP_THRESHOLD)} va la marca da bollo da 2 €${f.stampCharge ? ', che qui viene addebitata al cliente' : ''}. Dicitura da riportare: "${esc(f.note)}"` : ''}</p>`,
   });
   if (!data) return;
   if (data.status === 'pagata' && !data.paidDate) data.paidDate = today();
@@ -336,7 +339,7 @@ function clientDetail(view, { id }) {
     })
     + `<section class="kpis kpis--3">
         <div class="kpi"><span class="kpi-label">Incassato</span><strong class="kpi-value">${eur0(paid)}</strong><span class="kpi-sub">imponibile</span></div>
-        <div class="kpi ${open ? 'kpi--warn' : ''}"><span class="kpi-label">Da incassare</span><strong class="kpi-value">${eur0(open)}</strong><span class="kpi-sub">IVA inclusa</span></div>
+        <div class="kpi ${open ? 'kpi--warn' : ''}"><span class="kpi-label">Da incassare</span><strong class="kpi-value">${eur0(open)}</strong><span class="kpi-sub">${M.isForfettario() ? 'totale da ricevere' : 'IVA inclusa'}</span></div>
         <div class="kpi kpi--accent"><span class="kpi-label">Canone</span><strong class="kpi-value">${eur0(maint.filter((m) => m.status === 'attivo').reduce((a, m) => a + M.maintenanceFee(m), 0))}</strong><span class="kpi-sub">al mese</span></div>
       </section>
       <div class="detail-grid">
@@ -421,7 +424,7 @@ function quoteEditor(view, { id }) {
       draft = {
         number: M.nextNumber('quotes', 'PREV'), clientId: params.get('cliente') || '', title: '', kind: 'Sito web',
         date: today(), validUntil: addDays(today(), s.quoteValidityDays), status: 'bozza',
-        items: [], discount: 0, vatRate: s.vatRate, paymentTerms: s.paymentTerms, notes: s.quoteNotes,
+        items: [], discount: 0, regime: s.taxRegime, vatRate: s.vatRate, stampCharge: s.stampCharge, paymentTerms: s.paymentTerms, notes: s.quoteNotes,
       };
     } else if (params.get('cliente')) draft.clientId = params.get('cliente');
   } else {
@@ -468,8 +471,12 @@ function quoteEditor(view, { id }) {
         <div class="totals">
           <label class="tot-row"><span>Sconto (€)</span><input type="number" step="0.01" min="0" id="discount" value="${esc(q.discount || 0)}"></label>
           <div class="tot-row"><span>Imponibile</span><b id="tTaxable">${eur(t.taxable)}</b></div>
-          <label class="tot-row"><span>IVA %</span><input type="number" step="1" min="0" max="100" id="vatRate" value="${esc(q.vatRate ?? 22)}"></label>
-          <div class="tot-row"><span>IVA</span><b id="tVat">${eur(t.vat)}</b></div>
+          <label class="tot-row"><span>Regime</span><select id="regime">${M.TAX_REGIMES.map(([v, l]) => `<option value="${v}"${v === M.fiscal(q).regime ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
+          ${t.forf ? `<label class="tot-row tot-check"><span>Bollo a carico del cliente</span><input type="checkbox" id="stampCharge"${M.fiscal(q).stampCharge ? ' checked' : ''}></label>
+          <div class="tot-row"><span>Marca da bollo</span><b id="tStamp">${stampText(t)}</b></div>
+          <p class="tot-note">Senza IVA, regime forfettario. Il bollo da 2 € serve sopra ${eur(M.STAMP_THRESHOLD)}.</p>`
+          : `<label class="tot-row"><span>IVA %</span><input type="number" step="1" min="0" max="100" id="vatRate" value="${esc(q.vatRate ?? 22)}"></label>
+          <div class="tot-row"><span>IVA</span><b id="tVat">${eur(t.vat)}</b></div>`}
           <div class="tot-row tot-row--grand"><span>Totale</span><b id="tTotal">${eur(t.total)}</b></div>
         </div>
       </section>
@@ -488,6 +495,10 @@ function quoteEditor(view, { id }) {
       </section>
     </form>`;
 }
+function stampText(t) {
+  if (!t.stampDue) return 'non serve';
+  return t.stamp ? eur(t.stamp) : 'a carico tuo';
+}
 function bindQuote(view, { id }) {
   if (!draft) {
     actions(view, { newClientQ: async () => { const c = await newClient(); if (c) { draft = null; location.hash = `#/preventivi/nuovo?cliente=${c.id}`; render(); } } });
@@ -499,7 +510,8 @@ function bindQuote(view, { id }) {
   const sync = () => {
     for (const k of headFields) if (form.elements[k]) q[k] = form.elements[k].value;
     q.discount = Number($('#discount', view).value) || 0;
-    q.vatRate = Number($('#vatRate', view).value);
+    if ($('#vatRate', view)) q.vatRate = Number($('#vatRate', view).value);
+    if ($('#stampCharge', view)) q.stampCharge = $('#stampCharge', view).checked;
     $$('.item', view).forEach((row) => {
       const it = q.items[Number(row.dataset.row)];
       it.desc = row.querySelector('[data-k=desc]').value;
@@ -509,10 +521,12 @@ function bindQuote(view, { id }) {
     const t = M.quoteTotals(q);
     $$('.item', view).forEach((row, i) => { row.querySelector('[data-total]').textContent = eur(t.lines[i]); });
     $('#tTaxable', view).textContent = eur(t.taxable);
-    $('#tVat', view).textContent = eur(t.vat);
+    if ($('#tVat', view)) $('#tVat', view).textContent = eur(t.vat);
+    if ($('#tStamp', view)) $('#tStamp', view).textContent = stampText(t);
     $('#tTotal', view).textContent = eur(t.total);
   };
   form.addEventListener('input', sync);
+  $('#regime', view).addEventListener('change', (e) => { sync(); q.regime = e.target.value; render(); });
   form.addEventListener('submit', (e) => e.preventDefault());
   $$('textarea[data-k=desc]', view).forEach(autoGrow);
   view.addEventListener('input', (e) => { if (e.target.matches('textarea[data-k=desc]')) autoGrow(e.target); });
@@ -579,9 +593,10 @@ function quotePrint(view, { id }) {
     <div class="doc-totals">
       ${t.discount ? `<div><span>Subtotale</span><b>${eur(t.subtotal)}</b></div><div><span>Sconto</span><b>- ${eur(t.discount)}</b></div>` : ''}
       <div><span>Imponibile</span><b>${eur(t.taxable)}</b></div>
-      <div><span>IVA ${esc(t.rate)}%</span><b>${eur(t.vat)}</b></div>
+      ${t.forf ? (t.stamp ? `<div><span>Marca da bollo</span><b>${eur(t.stamp)}</b></div>` : '') : `<div><span>IVA ${esc(t.rate)}%</span><b>${eur(t.vat)}</b></div>`}
       <div class="doc-grand"><span>Totale</span><b>${eur(t.total)}</b></div>
     </div>
+    ${t.forf ? `<p class="doc-legal">${esc(t.note)}${t.stampDue ? ' Imposta di bollo da 2 € assolta in modo virtuale sulla fattura.' : ''}</p>` : ''}
     ${q.paymentTerms ? `<section class="doc-sec"><h2>Pagamento</h2><p>${esc(q.paymentTerms)}</p>${s.iban ? `<p>IBAN ${esc(s.iban)}</p>` : ''}</section>` : ''}
     ${q.notes ? `<section class="doc-sec"><h2>Note</h2><p>${esc(q.notes).replace(/\n/g, '<br>')}</p></section>` : ''}
     <footer class="doc-sign"><div><p class="doc-kicker">Per Frame Lab</p><span class="sign-line"></span></div><div><p class="doc-kicker">Per accettazione</p><span class="sign-line"></span></div></footer>
@@ -682,7 +697,7 @@ function bindProject(view, { id }) {
   const upd = async (patch, msg) => { await db.save('projects', { ...p(), ...patch }); if (msg) toast(msg); render(); };
   const trancheFields = [
     { k: 'label', label: 'Descrizione', required: true, full: true },
-    { k: 'amount', label: 'Importo (IVA esclusa)', type: 'money', required: true },
+    { k: 'amount', label: M.netLabel('Importo'), type: 'money', required: true },
     { k: 'dueDate', label: 'Scadenza', type: 'date' },
     { k: 'paid', label: 'Pagata', type: 'checkbox' },
   ];
@@ -853,7 +868,7 @@ function invoicesList() {
       { label: 'Cliente e descrizione', get: (i) => `${esc(M.clientName(i.clientId))}<small class="cell-sub">${esc(i.description || '')}</small>` },
       { label: 'Stato', get: (i) => (M.invoiceOverdue(i) ? tag('Scaduta', 'bad') : pill('invoice', i.status)) },
       { label: 'Scadenza', get: (i) => (i.status === 'pagata' ? `<small class="cell-sub">pagata il ${fdate(i.paidDate)}</small>` : i.status === 'emessa' ? due(i.dueDate) : `<span class="muted">${fdate(i.dueDate) || '-'}</span>`) },
-      { label: 'Totale', cls: 'num', get: (i) => `<b>${eur(M.invoiceTotal(i))}</b><small class="cell-sub">${eur(i.amount)} + IVA</small>` },
+      { label: 'Totale', cls: 'num', get: (i) => `<b>${eur(M.invoiceTotal(i))}</b><small class="cell-sub">${M.fiscal(i).forf ? (M.invoiceTotal(i) > (Number(i.amount) || 0) ? `${eur(i.amount)} + bollo` : 'senza IVA') : `${eur(i.amount)} + IVA`}</small>` },
       { label: '', cls: 'act', get: (i) => (i.status === 'emessa' ? `<button class="btn-text" data-act="paid" data-id="${i.id}">Pagata</button>` : i.status === 'da-emettere' ? `<button class="btn-text" data-act="issued" data-id="${i.id}">Emessa</button>` : '') },
     ], rows, { rowHref: (i) => `#/fatture/${i.id}`, emptyText: all.length ? 'Nessuna fattura con questo filtro.' : 'Ancora nessuna fattura.' });
 }
@@ -923,7 +938,10 @@ const settingsFields = [
   { k: 'pec', label: 'PEC' },
   { k: 'iban', label: 'IBAN' },
   { k: 'website', label: 'Sito' },
-  { k: 'vatRate', label: 'IVA predefinita %', type: 'number', min: 0, max: 100 },
+  { k: 'taxRegime', label: 'Regime fiscale', type: 'select', required: true, options: M.TAX_REGIMES, help: 'Vale per i nuovi preventivi e le nuove fatture. Quelli già fatti restano come sono.' },
+  { k: 'vatRate', label: 'IVA % (solo regime ordinario)', type: 'number', min: 0, max: 100 },
+  { k: 'stampCharge', label: 'Addebita al cliente la marca da bollo da 2 € (forfettario, sopra 77,47 €)', type: 'checkbox', full: true },
+  { k: 'forfettarioNote', label: 'Dicitura del regime forfettario sui documenti', type: 'textarea', full: true, rows: 2 },
   { k: 'quoteValidityDays', label: 'Validità preventivi (giorni)', type: 'number', min: 1 },
   { k: 'invoiceDueDays', label: 'Scadenza fatture (giorni)', type: 'number', min: 0 },
   { k: 'paymentTerms', label: 'Condizioni di pagamento predefinite', type: 'textarea', full: true, rows: 2 },
@@ -935,7 +953,7 @@ function settingsPage() {
     + `<form class="card" id="setForm" novalidate><div class="card-head"><h2>Dati dello studio</h2></div>
         <div class="form-grid">${settingsFields.map((f) => fieldHtml(f, s[f.k])).join('')}</div>
         <div class="card-foot"><button class="btn">Salva i dati</button></div></form>
-      <section class="card"><div class="card-head"><h2>Listino</h2><span class="card-meta">IVA esclusa</span></div>
+      <section class="card"><div class="card-head"><h2>Listino</h2><span class="card-meta">${M.isForfettario() ? 'Senza IVA, regime forfettario' : 'IVA esclusa'}</span></div>
         <div class="items" id="plist">
           <div class="items-head items-head--pl" aria-hidden="true"><span>Voce</span><span>Prezzo</span><span></span></div>
           ${(s.pricelist || []).map((p, i) => `<div class="item item--pl" data-row="${i}">
@@ -995,6 +1013,7 @@ function bindSettings(view) {
     e.preventDefault();
     await db.save('settings', { ...M.settings(), ...readForm(form, settingsFields) });
     toast('Dati salvati');
+    render();
   });
   const readList = () => $$('.item--pl', view).map((r) => ({ id: uid(), name: r.querySelector('[data-k=name]').value.trim(), price: Number(r.querySelector('[data-k=price]').value) || 0 })).filter((p) => p.name);
   const saveList = async (pricelist, msg) => { await db.save('settings', { ...M.settings(), pricelist }); toast(msg); render(); };

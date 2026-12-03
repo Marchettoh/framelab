@@ -32,7 +32,8 @@ Finché `config.js` è vuoto, aprendo `/admin/` da **localhost** compare "Entra 
 
 - **Fatture**: è un registro per seguire numeri, scadenze e incassi. La fattura elettronica va emessa e inviata allo SdI con il software di fatturazione.
 - **Preventivi**: "Anteprima e PDF" apre il documento impaginato; "Stampa o salva PDF" usa la stampa del browser (scegli "Salva come PDF"). P.IVA, PEC e IBAN dello studio si inseriscono in Impostazioni: finché mancano, sul PDF compare un avviso rosso.
-- **Listino** precaricato con i prezzi approvati il 2026-12-01 (IVA esclusa), modificabile in Impostazioni.
+- **Listino** precaricato con i prezzi approvati il 2026-12-01 (senza IVA, regime forfettario), modificabile in Impostazioni.
+- **Regime fiscale** in Impostazioni: forfettario di default (niente IVA, dicitura "art. 1, commi 54-89, Legge 190/2014" sul PDF, marca da bollo da 2 € sopra 77,47 € addebitabile al cliente). Si può passare all'ordinario: vale per i nuovi documenti, quelli vecchi restano col loro regime.
 - **Copia di sicurezza**: Impostazioni → "Scarica i dati" salva tutto in un file JSON; "Importa da file" lo ripristina.
 - Sessione: senza "Ricordami" si chiude con la scheda del browser.
 

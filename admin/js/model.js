@@ -39,19 +39,52 @@ export const PLANS = {
   custom: { label: 'Personalizzato', fee: 0, minutes: 0 },
 };
 
+/* ---------- Tax regime ---------- */
+// Regime forfettario: no VAT, legal wording on documents, 2 € stamp duty above 77,47 €.
+export const FORFETTARIO_NOTE = 'Operazione senza applicazione dell\'IVA ai sensi dell\'art. 1, commi 54-89, Legge 190/2014 - regime forfettario.';
+export const STAMP_THRESHOLD = 77.47;
+export const STAMP_AMOUNT = 2;
+export const TAX_REGIMES = [['forfettario', 'Forfettario (senza IVA)'], ['ordinario', 'Ordinario (con IVA)']];
+
+// Fiscal context of a quote or invoice. Documents keep the regime they were made with.
+export function fiscal(doc = {}) {
+  const s = settings();
+  const regime = doc.regime || s.taxRegime || 'forfettario';
+  const forf = regime === 'forfettario';
+  return {
+    regime, forf,
+    rate: forf ? 0 : Number(doc.vatRate ?? s.vatRate ?? 22),
+    stampCharge: doc.stampCharge ?? s.stampCharge ?? true,
+    note: forf ? (s.forfettarioNote || FORFETTARIO_NOTE) : '',
+  };
+}
+// Stamp duty: due in forfettario when the amount is over 77,47 €; added to the total only if charged to the client.
+function stampFor(f, taxable) {
+  const due = f.forf && taxable > STAMP_THRESHOLD;
+  return { stampDue: due, stamp: due && f.stampCharge ? STAMP_AMOUNT : 0 };
+}
+// Labels that change with the regime.
+export const isForfettario = () => settings().taxRegime !== 'ordinario';
+export const netLabel = (base) => (isForfettario() ? base : `${base} (IVA esclusa)`);
+
 export function settings() {
   const s = db.get('settings', 'main') || {};
-  return {
+  const out = {
     id: 'main',
     company: 'Frame Lab',
     vat: '', taxCode: '', address: 'Verona', email: 'info@framelabweb.it', phone: '+39 375 520 6422',
     pec: '', iban: '', website: 'www.framelabweb.it',
-    vatRate: 22, quoteValidityDays: 30, invoiceDueDays: 30,
+    taxRegime: 'forfettario', vatRate: 22, stampCharge: true,
+    forfettarioNote: FORFETTARIO_NOTE,
+    quoteValidityDays: 30, invoiceDueDays: 30,
     paymentTerms: '40% all\'accettazione del preventivo, 30% a metà lavori, 30% alla consegna.',
-    quoteNotes: 'Prezzi IVA esclusa. La manutenzione ha una durata minima di 12 mesi.',
+    quoteNotes: 'La manutenzione ha una durata minima di 12 mesi.',
     pricelist: DEFAULT_PRICELIST,
     ...s,
   };
+  // Old default note said "Prezzi IVA esclusa": not true in regime forfettario.
+  if (out.taxRegime !== 'ordinario' && typeof out.quoteNotes === 'string') out.quoteNotes = out.quoteNotes.replace(/^Prezzi IVA esclusa\.\s*/, '');
+  return out;
 }
 
 /* ---------- Numbering ---------- */
@@ -72,9 +105,11 @@ export function quoteTotals(q) {
   const subtotal = round2(lines.reduce((a, b) => a + b, 0));
   const discount = round2(Number(q.discount) || 0);
   const taxable = round2(Math.max(0, subtotal - discount));
-  const rate = q.vatRate ?? 22;
+  const f = fiscal(q);
+  const rate = f.rate;
   const vat = round2(taxable * rate / 100);
-  return { lines, subtotal, discount, taxable, rate, vat, total: round2(taxable + vat) };
+  const { stamp, stampDue } = stampFor(f, taxable);
+  return { lines, subtotal, discount, taxable, rate, vat, stamp, stampDue, forf: f.forf, note: f.note, total: round2(taxable + vat + stamp) };
 }
 export function quoteEffectiveStatus(q) {
   if (q.status === 'inviato' && q.validUntil && q.validUntil < today()) return 'scaduto';
@@ -83,7 +118,8 @@ export function quoteEffectiveStatus(q) {
 
 export function invoiceTotal(i) {
   const amount = Number(i.amount) || 0;
-  return round2(amount + amount * (i.vatRate ?? 22) / 100);
+  const f = fiscal(i);
+  return round2(amount + amount * f.rate / 100 + stampFor(f, amount).stamp);
 }
 export const invoiceOverdue = (i) => i.status === 'emessa' && i.dueDate && i.dueDate < today();
 
@@ -172,7 +208,7 @@ export const projectFields = () => [
   { k: 'progress', label: 'Avanzamento %', type: 'number', min: 0, max: 100, def: 0 },
   { k: 'startDate', label: 'Inizio', type: 'date', def: today() },
   { k: 'dueDate', label: 'Consegna prevista', type: 'date' },
-  { k: 'amount', label: 'Importo (IVA esclusa)', type: 'money' },
+  { k: 'amount', label: netLabel('Importo'), type: 'money' },
   { k: 'url', label: 'Indirizzo online', placeholder: 'https://' },
   { k: 'repo', label: 'Repository o cartella' },
   { k: 'notes', label: 'Note', type: 'textarea', full: true },
@@ -182,7 +218,7 @@ export const maintenanceFields = () => [
   { k: 'clientId', label: 'Cliente', type: 'select', required: true, options: clientOpts },
   { k: 'projectId', label: 'Sito o progetto collegato', type: 'select', options: () => projectOpts() },
   { k: 'plan', label: 'Piano', type: 'select', required: true, options: [['base', 'Base · 30 €/mese'], ['plus', 'Plus · 60 €/mese'], ['custom', 'Personalizzato']], def: 'base' },
-  { k: 'monthlyFee', label: 'Canone mensile (IVA esclusa)', type: 'money', help: 'Lascia vuoto per usare il prezzo del piano' },
+  { k: 'monthlyFee', label: netLabel('Canone mensile'), type: 'money', help: 'Lascia vuoto per usare il prezzo del piano' },
   { k: 'status', label: 'Stato', type: 'select', required: true, options: statusOpts('maintenance'), def: 'attivo' },
   { k: 'billing', label: 'Fatturazione', type: 'select', required: true, options: [['mensile', 'Mensile'], ['trimestrale', 'Trimestrale'], ['semestrale', 'Semestrale'], ['annuale', 'Annuale']], def: 'annuale' },
   { k: 'startDate', label: 'Data di inizio', type: 'date', required: true, def: today() },
@@ -194,14 +230,14 @@ export const maintenanceFields = () => [
   { k: 'notes', label: 'Note', type: 'textarea', full: true },
 ];
 
-export const invoiceFields = () => [
+export const invoiceFields = (doc = {}) => [
   { k: 'number', label: 'Numero', required: true },
   { k: 'clientId', label: 'Cliente', type: 'select', required: true, options: clientOpts },
   { k: 'description', label: 'Descrizione', required: true, full: true },
   { k: 'date', label: 'Data', type: 'date', required: true, def: today() },
   { k: 'dueDate', label: 'Scadenza pagamento', type: 'date' },
-  { k: 'amount', label: 'Imponibile', type: 'money', required: true },
-  { k: 'vatRate', label: 'IVA %', type: 'number', min: 0, max: 100, def: settings().vatRate },
+  { k: 'amount', label: fiscal(doc).forf ? 'Importo' : 'Imponibile', type: 'money', required: true },
+  ...(fiscal(doc).forf ? [] : [{ k: 'vatRate', label: 'IVA %', type: 'number', min: 0, max: 100, def: settings().vatRate }]),
   { k: 'status', label: 'Stato', type: 'select', required: true, options: statusOpts('invoice'), def: 'da-emettere' },
   { k: 'paidDate', label: 'Data incasso', type: 'date' },
   { k: 'notes', label: 'Note', type: 'textarea', full: true },
@@ -236,7 +272,7 @@ export async function invoiceFor({ clientId, description, amount, source, refId,
   const date = today();
   return db.save('invoices', {
     number: nextNumber('invoices', 'FT', date), clientId, description, amount: round2(amount),
-    vatRate: s.vatRate, date, dueDate: addDays(date, s.invoiceDueDays), status: 'da-emettere',
+    regime: s.taxRegime, vatRate: s.vatRate, stampCharge: s.stampCharge, date, dueDate: addDays(date, s.invoiceDueDays), status: 'da-emettere',
     source, refId, paidDate: '', notes: '', ...extra,
   });
 }
