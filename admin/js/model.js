@@ -37,10 +37,13 @@ export const DEFAULT_PRICELIST = [
   { id: 'landing', name: 'Landing page (una pagina per campagna)', price: 490 },
   { id: 'landing-ads', name: 'Landing + annunci Meta (avvio)', price: 890 },
   { id: 'ads', name: 'Gestione annunci Meta (mese, minimo 3 mesi, budget a parte)', price: 290 },
+  // Logo, added 2026-12-03.
+  { id: 'logo', name: 'Logo (2 proposte, 2 giri, file web e stampa chiaro/scuro)', price: 100 },
+  { id: 'logo-kit', name: 'Logo + mini kit (palette, font, grafiche social)', price: 200 },
 ];
 // Bump when DEFAULT_PRICELIST gains items: saved lists get the new ones once.
-export const PRICELIST_REV = 2;
-const PRICELIST_ADDED = { 2: ['landing', 'landing-ads', 'ads'] };
+export const PRICELIST_REV = 3;
+const PRICELIST_ADDED = { 2: ['landing', 'landing-ads', 'ads'], 3: ['logo', 'logo-kit'] };
 export const PLANS = {
   base: { label: 'Base', fee: 30, minutes: 30 },
   plus: { label: 'Plus', fee: 60, minutes: 120 },

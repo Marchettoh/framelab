@@ -702,7 +702,9 @@
       var cr = checked('manutenzione');
       var base = parseInt(pk.value, 10);
       var pages = num('pagine', 30), langs = num('lingue', 5), copy = num('testi', 40);
-      var extra = pages * PAGE + copy * COPY + Math.round(base * LANG * langs);
+      var lg = checked('logo');
+      var logo = lg ? parseInt(lg.value, 10) : 0;
+      var extra = pages * PAGE + copy * COPY + Math.round(base * LANG * langs) + logo;
       var site = base + extra;
       var monthly = parseInt(cr.value, 10);
       var care = monthly * MONTHS;
@@ -735,6 +737,7 @@
       if (pages) parts.push(pages + (pages === 1 ? ' pagina in più' : ' pagine in più'));
       if (langs) parts.push(langs + (langs === 1 ? ' lingua aggiuntiva' : ' lingue aggiuntive'));
       if (copy) parts.push('testi scritti da voi per ' + copy + (copy === 1 ? ' pagina' : ' pagine'));
+      if (logo) parts.push(lg.getAttribute('data-name'));
       parts.push('manutenzione ' + cr.getAttribute('data-name') + ' (' + monthly + ' €/mese)');
       if (land) parts.push(ld.getAttribute('data-name'));
       var msg = 'Ciao Frame Lab, vorrei un preventivo per un sito: ' + parts.join(', ') +
