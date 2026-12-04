@@ -1329,6 +1329,7 @@ h1, h2, h3 { font-weight: 800; letter-spacing: -0.03em; }
 .pc-visual--cashflow { background: radial-gradient(120% 100% at 50% 0%, rgba(46, 213, 145, .28), rgba(14, 20, 40, 0) 60%), #0E1428; }
 .pc-visual--bloom { background: radial-gradient(120% 100% at 50% 0%, rgba(95, 174, 151, .36), rgba(14, 20, 40, 0) 60%), #0E1428; }
 .pc-visual--foodcost { background: radial-gradient(120% 100% at 50% 0%, rgba(226, 103, 44, .36), rgba(14, 20, 40, 0) 60%), #0E1428; }
+.pc-visual--segreti { background: radial-gradient(120% 100% at 50% 0%, rgba(160, 113, 75, .42), rgba(14, 20, 40, 0) 60%), #0E1428; }
 .pc-visual--agendly { background: radial-gradient(120% 100% at 50% 0%, rgba(37, 99, 235, .42), rgba(14, 20, 40, 0) 60%), #0E1428; }
 .pc-visual--kairo {
   background:
@@ -1358,6 +1359,7 @@ h1, h2, h3 { font-weight: 800; letter-spacing: -0.03em; }
 .mini-browser--bloom { --travel: -76%; }
 .mini-browser--agendly { --travel: -74%; }
 .mini-browser--foodcost { --travel: -72%; }
+.mini-browser--segreti { --travel: -72%; }
 .pc-icon { position: absolute; right: 5%; bottom: 1rem; width: 58px; height: 58px; border-radius: 15px; box-shadow: 0 14px 30px -8px rgba(0, 0, 0, .7); }
 .pc-icon--edge { outline: 1px solid rgba(255, 255, 255, .22); outline-offset: -1px; }
 .pc-icon--flat { border-radius: 14px; background: var(--white); padding: 6px; }
@@ -1451,6 +1453,7 @@ h1, h2, h3 { font-weight: 800; letter-spacing: -0.03em; }
   .mini-browser--bloom .mini-page { animation-duration: 19s; animation-delay: 4s; }
   .mini-browser--agendly .mini-page { animation-duration: 18s; animation-delay: 5.5s; }
   .mini-browser--foodcost .mini-page { animation-duration: 16s; animation-delay: 3s; }
+  .mini-browser--segreti .mini-page { animation-duration: 17s; animation-delay: 4.5s; }
   .mini-browser--kairo .mini-page { animation-duration: 22s; animation-delay: 1.5s; }
   .mini-browser--kairo { transition: transform .8s var(--ease); }
   .product-card--wide:hover .mini-browser--kairo { transform: rotateY(3deg) rotateX(1deg); }
