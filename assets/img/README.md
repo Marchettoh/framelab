@@ -21,7 +21,7 @@ FoodCost (catture del 04/12/2026, viewport 1280 px, movimento ridotto, banner co
 - `foodcost-mobile.jpg` 585×1170 (390×780 a densità 1,5). `foodcost-icon.png` (180×180) dalla favicon ufficiale.
 
 Segreti in cucina (catture del 04/12/2026, viewport 1280 px, movimento ridotto, banner cookie e pulsanti flottanti nascosti):
-- `segreti-desk-1280.jpg` (1280×4745) dal sito di segretincucina.web.app (stessa build della versione online),
+- `segreti-desk-1280.jpg` (1280×4745) dal sito di segretincucina.framelabweb.it (stessa build della versione online),
   dalla home fino alla fine dei prezzi. `segreti-desk-640.jpg` ridotta a metà.
 - `segreti-mobile.jpg` 585×1170 (390×780 a densità 1,5). `segreti-icon.png` (180×180) dall'icona ufficiale (brand/icona-512.png).
 
