@@ -15,6 +15,11 @@ Bloom, Agendly e Kairo (catture del 30/11/2026, viewport 1280 px, movimento rido
 Versioni `-desk-640.jpg` ridotte a metà. Icone `bloom-icon.png`, `agendly-icon.png`, `kairo-icon.png` (180×180)
 ricavate dalle favicon ufficiali dei tre progetti.
 
+FoodCost (catture del 04/12/2026, viewport 1280 px, movimento ridotto, banner cookie chiuso, pulsanti flottanti nascosti):
+- `foodcost-desk-1280.jpg` (1280×4707) dal sito vetrina di foodcost.framelabweb.it (stesso codice della versione online),
+  dalla home fino alla fine dei prezzi. `foodcost-desk-640.jpg` ridotta a metà.
+- `foodcost-mobile.jpg` 585×1170 (390×780 a densità 1,5). `foodcost-icon.png` (180×180) dalla favicon ufficiale.
+
 ## Versioni mobile (vetrina, telefono)
 `nexogo-mobile.jpg`, `gestora-mobile.jpg`: 585×1170, catturate il 29/11/2026 con viewport 390×780
 a densità 1,5 dalle pagine pubbliche dei siti, JPEG qualità 80. A 360 px l'header di Nexogo usciva
