@@ -414,7 +414,7 @@
       ok.className = 'form-success';
       ok.setAttribute('role', 'status');
       ok.tabIndex = -1;
-      ok.innerHTML = '<h3>Messaggio inviato</h3><p>Grazie, abbiamo ricevuto la tua richiesta. Ti risponderemo all\'indirizzo email che hai indicato.</p>';
+      ok.innerHTML = '<h3>Messaggio inviato</h3><p>Grazie, ho ricevuto la tua richiesta. Ti risponderò all\'indirizzo email che hai indicato.</p>';
       form.replaceWith(ok);
       ok.focus({ preventScroll: true });
       return;
@@ -424,7 +424,7 @@
     var messages = {
       nome: 'Scrivi il tuo nome.',
       email: { valueMissing: 'Scrivi la tua email.', typeMismatch: 'Controlla l\'email: sembra incompleta (es. nome@azienda.it).' },
-      messaggio: 'Raccontaci in breve di cosa hai bisogno.'
+      messaggio: 'Raccontami in breve di cosa hai bisogno.'
     };
 
     function check(input) {
@@ -740,12 +740,12 @@
       var parts = ['pacchetto ' + pk.getAttribute('data-name') + ' (' + (pk.hasAttribute('data-from') ? 'da ' : '') + euro(base) + ' €)'];
       if (pages) parts.push(pages + (pages === 1 ? ' pagina in più' : ' pagine in più'));
       if (langs) parts.push(langs + (langs === 1 ? ' lingua aggiuntiva' : ' lingue aggiuntive'));
-      if (copy) parts.push('testi scritti da voi per ' + copy + (copy === 1 ? ' pagina' : ' pagine'));
+      if (copy) parts.push('testi scritti da te per ' + copy + (copy === 1 ? ' pagina' : ' pagine'));
       if (logo) parts.push(lg.getAttribute('data-name'));
       parts.push('manutenzione ' + cr.getAttribute('data-name') + (yearly ? ' pagata l\'anno in anticipo (' + euro(care) + ' €/anno, sconto 10%)' : ' (' + monthly + ' €/mese)'));
       if (land) parts.push(ld.getAttribute('data-name'));
-      var msg = 'Ciao Frame Lab, vorrei un preventivo per un sito: ' + parts.join(', ') +
-        '. Stima dal vostro calcolatore: ' + (pk.hasAttribute('data-from') ? 'da ' : '') + euro(total) + ' € il primo anno (senza IVA, regime forfettario).';
+      var msg = 'Ciao Marco, vorrei un preventivo per un sito: ' + parts.join(', ') +
+        '. Stima dal tuo calcolatore: ' + (pk.hasAttribute('data-from') ? 'da ' : '') + euro(total) + ' € il primo anno (senza IVA, regime forfettario).';
       out.wa.href = 'https://wa.me/393755206422?text=' + encodeURIComponent(msg);
       out.mail.href = 'mailto:info@framelabweb.it?subject=' + encodeURIComponent('Preventivo sito web') + '&body=' + encodeURIComponent(msg);
     }
