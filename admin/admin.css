@@ -271,7 +271,7 @@ body[data-state="app"] .app { display: grid; }
 .side-copy { color: #5D6684; }
 .demo-badge { justify-self: start; padding: .3rem .6rem; border-radius: 8px; background: rgba(245, 158, 11, .14); color: #FCD34D; font-size: .72rem; font-weight: 700; }
 
-.main { min-width: 0; display: flex; flex-direction: column; }
+.main { min-width: 0; overflow-x: clip; display: flex; flex-direction: column; }
 .topbar {
   position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 1rem;
   padding: .8rem clamp(1rem, 3vw, 2.2rem); background: rgba(244, 244, 247, .82);
@@ -296,7 +296,7 @@ body[data-state="app"] .app { display: grid; }
 .sr-empty { padding: .7rem; color: var(--ink-3); }
 .quick { margin-left: auto; }
 
-.view { padding: clamp(1.2rem, 3vw, 2.2rem); display: grid; gap: 1.4rem; align-content: start; outline: none; width: 100%; max-width: 1360px; }
+.view { padding: clamp(1.2rem, 3vw, 2.2rem); display: grid; gap: 1.4rem; align-content: start; grid-template-columns: minmax(0, 1fr); outline: none; width: 100%; max-width: 1360px; }
 @media (prefers-reduced-motion: no-preference) {
   .view.is-entering > * { animation: rise .6s var(--ease) both; }
   .view.is-entering > :nth-child(2) { animation-delay: .05s; }
@@ -875,7 +875,7 @@ a.kpi:hover { transform: translateY(-3px); border-color: rgba(124, 58, 237, .4);
   .kpi-value { font-size: 1.3rem; }
   .form-grid { grid-template-columns: minmax(0, 1fr); }
   .f--check { padding-top: 0; }
-  .toolbar { flex-direction: column; align-items: stretch; }
+  .toolbar { flex-direction: column; flex-wrap: nowrap; align-items: stretch; }
   .chips { flex-wrap: nowrap; overflow-x: auto; margin: 0 -1rem; padding: 0 1rem .2rem; scrollbar-width: none; }
   .chips::-webkit-scrollbar { display: none; }
   .chip { flex: none; }
@@ -924,3 +924,11 @@ a.kpi:hover { transform: translateY(-3px); border-color: rgba(124, 58, 237, .4);
 .ag-form { margin-top: 1rem; }
 .ag-form-foot { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; }
 .ag-acts .ag-src { align-self: center; }
+
+/* ---------- Potenziali clienti ---------- */
+.maps-btn { display: inline-flex; align-items: center; gap: .35rem; padding: .3rem .7rem; border-radius: 999px; border: 1px solid rgba(124, 58, 237, .25); background: var(--violet-soft); color: var(--violet-strong); font-size: .82rem; font-weight: 600; text-decoration: none; white-space: nowrap; transition: background-color .2s, border-color .2s; }
+.maps-btn::before { content: ""; width: .5rem; height: .5rem; border-radius: 50% 50% 50% 0; background: var(--violet); transform: rotate(-45deg); }
+.maps-btn:hover { background: rgba(124, 58, 237, .14); border-color: rgba(124, 58, 237, .45); }
+.offer { font-weight: 600; color: var(--ink-2); }
+.f-note--warn { background: var(--warn-bg); color: var(--warn); margin: 0 0 1rem; }
+.dlg-extra { margin-top: 1rem; }

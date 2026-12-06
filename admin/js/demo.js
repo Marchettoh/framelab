@@ -38,4 +38,9 @@ export async function seedDemo() {
   await exp('Monitor per lo studio', 230, addDays(t, -40), 'hardware', 'Negozio di esempio');
   await exp('Commercialista, trimestre', 180, addDays(t, -25), 'commercialista', 'Studio di esempio');
   await db.save('deadlines', { title: 'Call di avvio con Officina Demo', date: addDays(t, 3), kind: 'Appuntamento', clientId: c3.id, done: false });
+  const pr = (name, sector, offer, status, maps, extra = {}) => db.save('prospects', { name, sector, offer, status, maps, ...extra });
+  await pr('Pizzeria Esempio', 'Pizzeria', 'Nexogo', 'da-contattare', 'Via Esempio 1, Verona');
+  await pr('Bar Demo', 'Bar', 'Sito web', 'contattato', 'Piazza Prova 3, Verona', { phone: '045 000 0004', notes: 'Richiamare lunedì.' });
+  await pr('Salone Prova', 'Parrucchiere', 'Agendly', 'interessato', 'Corso Demo 12, San Bonifacio');
+  await pr('Trattoria di Esempio', 'Ristorante', 'FoodCost', 'da-contattare', '');
 }
