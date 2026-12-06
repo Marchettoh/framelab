@@ -1311,7 +1311,7 @@ function bindSettings(view) {
       const email = agForm && agForm.agEmail.value.trim();
       if (!email) throw new Error('Scrivi prima la tua email di Agendly.');
       await AG.agendlyPasswordEmail(email);
-      toast('Ti abbiamo inviato un\'email per impostare la password di Agendly');
+      toast('Email inviata: segui il link per impostare la password di Agendly');
     },
     agReload: async () => { await AG.loadAgendly(); toast('Agendly aggiornato'); },
     agOff: async () => { if (await confirmDialog('Scollegare Agendly da questo browser? Gli impegni restano in Agendly.')) { AG.disconnectAgendly(); render(); } },

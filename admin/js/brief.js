@@ -85,7 +85,7 @@ export const MATERIALS = [
     ['slogan', 'Slogan o frase di presentazione', ''],
   ]],
   ['Contenuti', [
-    ['texts', 'Testi delle pagine', 'Oppure ok a farli scrivere a noi (copywriting).'],
+    ['texts', 'Testi delle pagine', 'Oppure ok a farli scrivere a me (copywriting).'],
     ['about', 'Storia e presentazione', 'Chi siete, da quando, cosa vi rende diversi.'],
     ['services', 'Servizi o prodotti', 'Nomi, descrizioni, eventuali prezzi.'],
     ['photos', 'Foto in alta risoluzione', 'Lavori, sede, prodotti. Con il diritto di usarle.'],
@@ -134,7 +134,7 @@ function missingText(brief, client, project) {
     for (const x of miss) lines.push(`- ${x.label}${x.help ? `: ${x.help}` : ''}`);
   }
   const hello = client.contact ? `Ciao ${client.contact.split(' ')[0]},` : 'Buongiorno,';
-  return `${hello}\nper preparare al meglio ${project.title ? `"${project.title}"` : 'il sito'} ci servono questi materiali:\n${lines.join('\n')}\n\nPuoi mandarli anche un po' alla volta. Grazie!\nFrame Lab`;
+  return `${hello}\nper preparare al meglio ${project.title ? `"${project.title}"` : 'il sito'} mi servono questi materiali:\n${lines.join('\n')}\n\nPuoi mandarli anche un po' alla volta. Grazie!\nMarco, Frame Lab`;
 }
 
 /* ---------- Cards in the project page ---------- */
@@ -262,7 +262,7 @@ export function presentation(p, client, company) {
       ${mockHtml(c, brand)}
       <ul class="pres-sw" role="list">${c.c.map((x, j) => `<li><span class="pres-chip" data-pal="${esc([x, x, x, x, x].join(','))}"></span><b>${esc(ROLES[j])}</b><small>${esc(x.toUpperCase())}</small></li>`).join('')}</ul>
     </section>`).join('')}
-    ${missing.length ? `<section class="pres-mat"><h2>Cosa ci serve da te</h2><p class="muted">Per costruire il sito al meglio. Puoi mandarci tutto anche un po' alla volta.</p>
+    ${missing.length ? `<section class="pres-mat"><h2>Cosa mi serve da te</h2><p class="muted">Per costruire il sito al meglio. Puoi mandarmi tutto anche un po' alla volta.</p>
       <div class="pres-mat-grid">${missing.map(([g, xs]) => `<div><h3>${esc(g)}</h3><ul role="list">${xs.map((x) => `<li><b>${esc(x.label)}</b>${x.help ? `<small>${esc(x.help)}</small>` : ''}</li>`).join('')}</ul></div>`).join('')}</div></section>` : ''}
     <p class="doc-foot">${esc(company.company)} · ${esc(company.website)} · ${esc(company.email)} · ${esc(company.phone)}</p>
   </article>`;
