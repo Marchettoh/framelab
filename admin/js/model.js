@@ -92,13 +92,15 @@ export function settings() {
     taxRegime: 'forfettario', vatRate: 22, stampCharge: true,
     forfettarioNote: FORFETTARIO_NOTE,
     quoteValidityDays: 30, invoiceDueDays: 30,
-    paymentTerms: '40% all\'accettazione del preventivo, 30% a metà lavori, 30% alla consegna.',
+    paymentTerms: '20% all\'accettazione del preventivo, 80% a lavoro finito.',
     quoteNotes: 'La manutenzione ha una durata minima di 12 mesi.',
     pricelist: DEFAULT_PRICELIST,
     ...s,
   };
   // The business is a sole proprietorship: old saves with the short brand name get the legal name.
   if (out.company === 'Frame Lab') out.company = 'Frame Lab di Dalla Via Marco';
+  // Payment terms changed to 20/80: old saves with the previous default get the new one.
+  if (out.paymentTerms === '40% all\'accettazione del preventivo, 30% a metà lavori, 30% alla consegna.') out.paymentTerms = '20% all\'accettazione del preventivo, 80% a lavoro finito.';
   // Saved price lists predate new default items: add the missing ones once.
   const rev = Number(s.pricelistRev) || 1;
   if (rev < PRICELIST_REV && Array.isArray(s.pricelist)) {
@@ -312,7 +314,7 @@ export const deadlineFields = () => [
 /* ---------- Cross-entity actions ---------- */
 export async function projectFromQuote(q) {
   const t = quoteTotals(q);
-  const split = [['Acconto 40%', 40], ['Stato avanzamento 30%', 30], ['Saldo alla consegna 30%', 30]];
+  const split = [['Acconto 20%', 20], ['Saldo a lavoro finito 80%', 80]];
   const project = await db.save('projects', {
     title: q.title || `Lavoro da ${q.number}`,
     clientId: q.clientId, quoteId: q.id, kind: q.kind || 'Sito web',

@@ -466,7 +466,7 @@ function quotesList() {
   const rows = all.filter((q) => st === 'all' || eff(q) === st).sort((a, b) => (b.number || '').localeCompare(a.number || ''));
   const n = (s) => all.filter((q) => eff(q) === s).length;
   const value = (s) => all.filter((q) => eff(q) === s).reduce((a, q) => a + M.quoteTotals(q).taxable, 0);
-  return head({ kicker: ['03', 'Commerciale'], title: 'Preventivi', lead: 'Dal listino al PDF in pochi clic. Quando il cliente accetta, il preventivo diventa un lavoro con le rate 40/30/30.', actions: '<a class="btn" href="#/preventivi/nuovo">Nuovo preventivo</a>' })
+  return head({ kicker: ['03', 'Commerciale'], title: 'Preventivi', lead: 'Dal listino al PDF in pochi clic. Quando il cliente accetta, il preventivo diventa un lavoro con le rate 20/80.', actions: '<a class="btn" href="#/preventivi/nuovo">Nuovo preventivo</a>' })
     + `<section class="kpis kpis--3">
         <div class="kpi"><span class="kpi-label">In attesa di risposta</span><strong class="kpi-value">${eur0(value('inviato'))}</strong><span class="kpi-sub">${n('inviato')} preventivi inviati</span></div>
         <div class="kpi kpi--accent"><span class="kpi-label">Accettati</span><strong class="kpi-value">${eur0(value('accettato'))}</strong><span class="kpi-sub">${n('accettato')} preventivi</span></div>
@@ -561,7 +561,7 @@ function quoteEditor(view, { id }) {
         </div>
         ${isNew ? '' : `<div class="card-foot">
           ${q.status === 'accettato' ? (q.contract ? `<a class="btn btn-sm" href="#/preventivi/${q.id}/contratto">Apri il contratto ${q.contract.status === 'firmato' ? '(firmato)' : ''}</a>` : '<button class="btn btn-sm" data-act="newContract">Crea il contratto</button>') : ''}
-          ${q.status === 'accettato' && !(q.projectId && db.get('projects', q.projectId)) ? '<button class="btn btn-sm btn-secondary" data-act="toProject">Crea il lavoro con rate 40/30/30</button>' : ''}
+          ${q.status === 'accettato' && !(q.projectId && db.get('projects', q.projectId)) ? '<button class="btn btn-sm btn-secondary" data-act="toProject">Crea il lavoro con rate 20/80</button>' : ''}
           ${q.status !== 'accettato' ? '<button class="btn btn-sm btn-secondary" data-act="accept">Segna come accettato</button>' : ''}
           <button class="btn-text" data-act="duplicate">Duplica</button>
           <button class="btn-text btn-text--danger" data-act="delete">Elimina</button>
@@ -628,7 +628,7 @@ function bindQuote(view, { id }) {
     save: async () => { const s = await persist(); toast('Preventivo salvato'); if (id === 'nuovo') location.hash = `#/preventivi/${s.id}`; else render(); },
     accept: async () => { await persist({ status: 'accettato' }); toast('Preventivo accettato: ora puoi creare il contratto'); render(); },
     newContract: async () => { const s = await persist(); if (await createContract(s)) location.hash = `#/preventivi/${s.id}/contratto`; },
-    toProject: async () => { const s = await persist(); const p = await M.projectFromQuote(s); draft = null; toast('Lavoro creato con le rate 40/30/30'); location.hash = `#/lavori/${p.id}`; },
+    toProject: async () => { const s = await persist(); const p = await M.projectFromQuote(s); draft = null; toast('Lavoro creato con le rate 20/80'); location.hash = `#/lavori/${p.id}`; },
     duplicate: async () => {
       sync();
       const copy = { ...structuredClone(q), id: undefined, createdAt: undefined, projectId: '', number: M.nextNumber('quotes', 'PREV'), status: 'bozza', date: today(), validUntil: addDays(today(), M.settings().quoteValidityDays) };

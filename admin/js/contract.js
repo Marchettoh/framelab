@@ -84,7 +84,7 @@ export function contractDoc(q, client, s = settings()) {
   const f = fiscal(q);
   const B2C = Boolean(P.consumer);
   const rate = (s.pricelist || []).find((x) => x.id === 'ora')?.price || 45;
-  const split = [40, 30, 30].map((p) => ({ p, amount: round2(t.taxable * p / 100) }));
+  const split = [20, 80].map((p) => ({ p, amount: round2(t.taxable * p / 100) }));
   const stampLine = f.forf && f.stampCharge ? ` A ogni fattura di importo superiore a ${eur(STAMP_THRESHOLD)} si aggiunge l'imposta di bollo di ${eur(STAMP_AMOUNT)}, a carico del Cliente.` : '';
   const plan = PLANS[P.maintPlan] || PLANS.base;
   const owner = s.owner || '';
@@ -116,7 +116,7 @@ export function contractDoc(q, client, s = settings()) {
 
   art('Compenso, rate e IBAN',
     `Il corrispettivo è di <b>${eur(t.taxable)}</b>${f.forf ? '' : ` più IVA al ${n(f.rate)}%`}, come da Allegato A.`,
-    `Si paga in tre rate: <b>40%</b> alla firma (${eur(split[0].amount)}), <b>30%</b> all'approvazione della proposta grafica (${eur(split[1].amount)}), <b>30%</b> all'accettazione e comunque prima della pubblicazione (${eur(split[2].amount)}).${stampLine}`,
+    `Si paga in due rate: <b>20%</b> alla firma (${eur(split[0].amount)}) e <b>80%</b> a lavoro finito, all'accettazione e comunque prima della pubblicazione (${eur(split[1].amount)}).${stampLine}`,
     `I pagamenti avvengono con bonifico bancario sull'IBAN ${val(s.iban, 'IBAN da inserire in Impostazioni')} intestato a ${val(owner || s.company, 'titolare')}, entro <b>${n(P.paymentDays)} giorni</b> dalla data della fattura.`,
     'Restano a carico del Cliente i costi di servizi di terzi (dominio, hosting, licenze, servizi e-mail, mappe, font a pagamento), se non inclusi nell\'Allegato A.');
 
