@@ -16,17 +16,16 @@ export async function seedDemo() {
   const p1 = await M.projectFromQuote(db.get('quotes', q1.id));
   const tr = p1.tranches;
   tr[0].paid = true;
-  tr[1].dueDate = addDays(t, 9);
-  tr[2].dueDate = addDays(t, 25);
+  tr[1].dueDate = addDays(t, 25);
   await db.save('projects', { ...p1, status: 'in-corso', progress: 55, startDate: addDays(t, -30), dueDate: addDays(t, 25), tranches: tr,
     tasks: [{ text: 'Raccolta materiali e foto', done: true }, { text: 'Bozza grafica home', done: true }, { text: 'Sistema prenotazioni', done: false }, { text: 'Test su telefono', done: false }] });
   const p2 = await db.save('projects', { title: 'Sito studio professionale', clientId: c2.id, kind: 'Sito web', status: 'consegnato', progress: 100, startDate: addDays(t, -150), dueDate: addDays(t, -100), amount: 1200, url: 'www.esempio.it', tranches: [], tasks: [] });
 
   const inv = async (clientId, description, amount, date, status, paidDate) => db.save('invoices', { number: M.nextNumber('invoices', 'FT', date), clientId, description, amount, vatRate: 22, date, dueDate: addDays(date, 30), status, paidDate: paidDate || '', source: 'altro' });
-  await inv(c2.id, 'Sito Business: acconto 40%', 480, addMonths(t, -5), 'pagata', addMonths(t, -5));
-  await inv(c2.id, 'Sito Business: saldo', 720, addMonths(t, -3), 'pagata', addMonths(t, -3));
+  await inv(c2.id, 'Sito Business: acconto 20%', 240, addMonths(t, -5), 'pagata', addMonths(t, -5));
+  await inv(c2.id, 'Sito Business: saldo 80%', 960, addMonths(t, -3), 'pagata', addMonths(t, -3));
   await inv(c2.id, 'Manutenzione Plus 12 mesi', 720, addMonths(t, -3), 'pagata', addDays(addMonths(t, -3), 12));
-  await inv(c1.id, 'Sito con prenotazioni: acconto 40%', 816, addDays(t, -28), 'pagata', addDays(t, -20));
+  await inv(c1.id, 'Sito con prenotazioni: acconto 20%', 408, addDays(t, -28), 'pagata', addDays(t, -20));
   await inv(c3.id, 'Consulenza iniziale', 90, addDays(t, -45), 'emessa');
 
   await db.save('maintenances', { clientId: c2.id, projectId: p2.id, plan: 'plus', status: 'attivo', billing: 'annuale', startDate: addMonths(t, -3), minMonths: 12, siteUrl: 'https://www.esempio.it', domain: 'esempio.it', domainExpiry: addDays(t, 40), hosting: 'GitHub Pages',
