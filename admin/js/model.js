@@ -86,7 +86,7 @@ export function settings() {
   const s = db.get('settings', 'main') || {};
   const out = {
     id: 'main',
-    company: 'Frame Lab', owner: 'Marco Dalla Via', rea: '',
+    company: 'Frame Lab di Dalla Via Marco', owner: 'Marco Dalla Via', rea: '',
     vat: '', taxCode: '', address: 'Verona', email: 'info@framelabweb.it', phone: '+39 375 520 6422',
     pec: '', iban: '', website: 'www.framelabweb.it',
     taxRegime: 'forfettario', vatRate: 22, stampCharge: true,
@@ -97,6 +97,8 @@ export function settings() {
     pricelist: DEFAULT_PRICELIST,
     ...s,
   };
+  // The business is a sole proprietorship: old saves with the short brand name get the legal name.
+  if (out.company === 'Frame Lab') out.company = 'Frame Lab di Dalla Via Marco';
   // Saved price lists predate new default items: add the missing ones once.
   const rev = Number(s.pricelistRev) || 1;
   if (rev < PRICELIST_REV && Array.isArray(s.pricelist)) {
