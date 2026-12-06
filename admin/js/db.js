@@ -4,7 +4,13 @@ import { firebaseConfig } from './config.js';
 import { getToken, signOut } from './auth.js';
 import { uid } from './ui.js';
 
-export const COLLECTIONS = ['clients', 'quotes', 'projects', 'maintenances', 'invoices', 'deadlines', 'appointments', 'expenses', 'settings'];
+export const COLLECTIONS = ['clients', 'quotes', 'projects', 'maintenances', 'invoices', 'deadlines', 'appointments', 'expenses', 'settings', 'prospects'];
+// Collections added after the first rules: if the published rules do not know them yet,
+// the rest of the area keeps working and only that section asks to republish the rules.
+const OPTIONAL = new Set(['prospects']);
+const blocked = new Set();
+export const isBlocked = (col) => blocked.has(col);
+export const RULES_MSG = 'Per usare questa sezione ripubblica le regole Firestore (admin/firestore.rules).';
 
 /* ---------- Firestore value encoding ---------- */
 function enc(v) {
@@ -100,7 +106,11 @@ export async function connect({ demo, uid: userId }) {
   demoMode = demo;
   backend = demo ? localBackend() : firestoreBackend();
   await backend.checkAdmin(userId);
-  const lists = await Promise.all(COLLECTIONS.map((c) => backend.list(c)));
+  blocked.clear();
+  const lists = await Promise.all(COLLECTIONS.map((c) => backend.list(c).catch((e) => {
+    if (OPTIONAL.has(c) && e instanceof AccessError) { blocked.add(c); return []; }
+    throw e;
+  })));
   COLLECTIONS.forEach((c, i) => { cache[c] = new Map(lists[i].map((d) => [d.id, d])); });
 }
 
@@ -112,6 +122,7 @@ export const get = (col, id) => (cache[col] && cache[col].get(id)) || null;
 
 export async function save(col, data) {
   const now = new Date().toISOString();
+  if (blocked.has(col)) throw new Error(RULES_MSG);
   const doc = { ...data, id: data.id || uid(), updatedAt: now, createdAt: data.createdAt || now };
   try {
     await backend.put(col, doc.id, doc);
@@ -125,6 +136,7 @@ export async function save(col, data) {
 }
 
 export async function remove(col, id) {
+  if (blocked.has(col)) throw new Error(RULES_MSG);
   try { await backend.remove(col, id); } catch (e) { handle(e); throw e; }
   cache[col].delete(id);
   emit(col);
@@ -143,6 +155,7 @@ export function exportAll() {
 export async function importAll(data) {
   let n = 0;
   for (const c of COLLECTIONS) {
+    if (blocked.has(c)) continue;
     for (const doc of data[c] || []) {
       if (!doc || !doc.id) continue;
       await backend.put(c, doc.id, doc);

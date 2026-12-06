@@ -136,8 +136,12 @@ export function fieldHtml(f, value) {
     case 'money':
       input = `<input type="number" inputmode="decimal" id="${id}" name="${f.k}" value="${esc(v)}" step="${f.step || (f.type === 'money' ? '0.01' : '1')}"${f.min !== undefined ? ` min="${f.min}"` : ''}${f.max !== undefined ? ` max="${f.max}"` : ''}${req}>`;
       break;
-    default:
-      input = `<input type="${f.type || 'text'}" id="${id}" name="${f.k}" value="${esc(v)}"${req} placeholder="${esc(f.placeholder || '')}" autocomplete="off">`;
+    default: {
+      // Optional suggestions: f.list = array or function returning an array of strings.
+      const list = typeof f.list === 'function' ? f.list() : f.list;
+      const dl = list && list.length ? `<datalist id="${id}-list">${list.map((o) => `<option value="${esc(o)}"></option>`).join('')}</datalist>` : '';
+      input = `<input type="${f.type || 'text'}" id="${id}" name="${f.k}" value="${esc(v)}"${req} placeholder="${esc(f.placeholder || '')}" autocomplete="off"${dl ? ` list="${id}-list"` : ''}>${dl}`;
+    }
   }
   return `<label class="${cls}" for="${id}"><span class="f-label">${esc(f.label)}${f.required ? ' <i aria-hidden="true">*</i>' : ''}</span>${input}${help}</label>`;
 }
@@ -171,6 +175,8 @@ export function formDialog({ title, fields, data = {}, okLabel = 'Salva', extra 
     const form = d.querySelector('form');
     let result = null;
     d.querySelectorAll('[data-x]').forEach((b) => b.addEventListener('click', () => d.close()));
+    // Extra buttons (e.g. "Elimina") resolve with { _act: name } instead of the form data.
+    d.querySelectorAll('[data-dlg-act]').forEach((b) => b.addEventListener('click', () => { result = { _act: b.dataset.dlgAct }; d.close(); }));
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       if (!form.reportValidity()) return;

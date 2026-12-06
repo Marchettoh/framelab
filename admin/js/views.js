@@ -386,6 +386,76 @@ function bindClient(view, { id }) {
 }
 
 /* =========================================================
+   Potenziali clienti
+   ========================================================= */
+const mapsBtn = (p) => {
+  const h = M.mapsHref(p.maps);
+  return h ? `<a class="maps-btn" href="${esc(h)}" target="_blank" rel="noopener noreferrer">Maps<span class="sr-only"> (apre Google Maps per ${esc(p.name)})</span></a>` : '<span class="muted">-</span>';
+};
+function prospectsList() {
+  const f = filters.prospects || {};
+  const st = f.status || 'aperti';
+  const all = db.all('prospects');
+  const open = (p) => !['cliente', 'non-interessato'].includes(p.status);
+  const rows = all.filter((p) => (st === 'all' ? true : st === 'aperti' ? open(p) : p.status === st))
+    .sort((a, b) => (a.sector || '').localeCompare(b.sector || '', 'it') || (a.name || '').localeCompare(b.name || '', 'it'));
+  const n = (s) => all.filter((p) => p.status === s).length;
+  return head({ kicker: ['02', 'Commerciale'], title: 'Potenziali clienti', lead: 'Le attività da contattare: nome, posizione su Maps, ramo e cosa proporre. Quando uno accetta, diventa cliente con un clic.', actions: '<button class="btn" data-act="new">Nuovo potenziale</button>' })
+    + (db.isBlocked('prospects') ? `<p class="f-note f-note--warn">${esc(db.RULES_MSG)} Firebase console &gt; Firestore &gt; Regole: incolla il file e premi Pubblica.</p>` : '')
+    + `<section class="kpis kpis--3">
+        <div class="kpi"><span class="kpi-label">Da contattare</span><strong class="kpi-value">${n('da-contattare')}</strong><span class="kpi-sub">in lista</span></div>
+        <div class="kpi kpi--accent"><span class="kpi-label">Interessati</span><strong class="kpi-value">${n('interessato')}</strong><span class="kpi-sub">${pl(n('contattato'), 'contattato', 'contattati')} in attesa</span></div>
+        <div class="kpi"><span class="kpi-label">Diventati clienti</span><strong class="kpi-value">${n('cliente')}</strong><span class="kpi-sub">su ${all.length} in lista</span></div>
+      </section>`
+    + `<div class="toolbar">${chips('status', [['aperti', 'Da seguire', all.filter(open).length], ...M.STATUS.prospect.map(([v, l]) => [v, l, n(v)]), ['all', 'Tutti', all.length]], st)}${searchBox('prospects', 'Cerca nome, ramo, prodotto…')}</div>`
+    + table([
+      { label: 'Azienda', get: (p) => `<b class="cell-title">${esc(p.name)}</b><small class="cell-sub">${esc(p.sector || '')}${p.phone ? ` · ${esc(p.phone)}` : ''}</small>` },
+      { label: 'Da proporre', get: (p) => `<span class="offer">${esc(p.offer || '-')}</span>` },
+      { label: 'Stato', get: (p) => pill('prospect', p.status) },
+      { label: 'Posizione', get: mapsBtn },
+      { label: '', cls: 'act', get: (p) => (p.status === 'cliente' && db.get('clients', p.clientId) ? `<a class="btn-text" href="#/clienti/${esc(p.clientId)}">Scheda cliente</a>` : p.status === 'non-interessato' ? '' : `<button class="btn-text" data-act="convert" data-id="${esc(p.id)}">Diventa cliente</button>`) },
+    ], rows, { rowHref: (p) => `#/potenziali/${p.id}`, emptyText: all.length ? 'Nessuno con questo filtro.' : 'Ancora nessun potenziale cliente. Aggiungi il primo: bastano nome, ramo e cosa proporre.' });
+}
+async function editProspect(id) {
+  const p = id ? db.get('prospects', id) : {};
+  if (id && !p) return;
+  const data = await formDialog({
+    title: id ? 'Modifica potenziale cliente' : 'Nuovo potenziale cliente', fields: M.prospectFields(), data: p,
+    extra: id ? '<div class="dlg-extra"><button type="button" class="btn-text btn-text--danger" data-dlg-act="delete">Elimina dalla lista</button></div>' : '',
+  });
+  if (!data) return;
+  if (data._act === 'delete') return del('prospects', id, `"${p.name}" dalla lista`);
+  await db.save('prospects', { ...p, ...data });
+  toast(id ? 'Aggiornato' : 'Aggiunto alla lista');
+  render();
+}
+async function convertProspect(id) {
+  const p = db.get('prospects', id);
+  if (!p) return;
+  const isUrl = /^https?:\/\//i.test(p.maps || '');
+  const notes = [`Ramo: ${p.sector || '-'}. Proposto: ${p.offer || '-'}.`, isUrl ? `Maps: ${p.maps}` : '', p.notes || ''].filter(Boolean).join('\n');
+  const data = await formDialog({
+    title: `${p.name} diventa cliente`, fields: M.clientFields, okLabel: 'Crea cliente',
+    data: { name: p.name, phone: p.phone, address: isUrl ? '' : p.maps, status: 'attivo', source: 'contatto-diretto', notes },
+  });
+  if (!data) return;
+  const c = await db.save('clients', data);
+  await db.save('prospects', { ...p, status: 'cliente', clientId: c.id });
+  toast('Cliente creato');
+  location.hash = `#/clienti/${c.id}`;
+}
+function bindProspects(view, { id } = {}) {
+  bindListUi(view, 'prospects');
+  $$('tr[data-href]', view).forEach((tr) => {
+    const go = (e) => { if (e.target.closest('button,a')) return; editProspect(tr.dataset.href.split('/').pop()); };
+    tr.addEventListener('click', go);
+    tr.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(e); });
+  });
+  actions(view, { new: () => editProspect(null), convert: (d) => convertProspect(d.id) });
+  if (id && db.get('prospects', id)) { history.replaceState(null, '', '#/potenziali'); editProspect(id); }
+}
+
+/* =========================================================
    Preventivi
    ========================================================= */
 function quotesList() {
@@ -396,7 +466,7 @@ function quotesList() {
   const rows = all.filter((q) => st === 'all' || eff(q) === st).sort((a, b) => (b.number || '').localeCompare(a.number || ''));
   const n = (s) => all.filter((q) => eff(q) === s).length;
   const value = (s) => all.filter((q) => eff(q) === s).reduce((a, q) => a + M.quoteTotals(q).taxable, 0);
-  return head({ kicker: ['02', 'Commerciale'], title: 'Preventivi', lead: 'Dal listino al PDF in pochi clic. Quando il cliente accetta, il preventivo diventa un lavoro con le rate 40/30/30.', actions: '<a class="btn" href="#/preventivi/nuovo">Nuovo preventivo</a>' })
+  return head({ kicker: ['03', 'Commerciale'], title: 'Preventivi', lead: 'Dal listino al PDF in pochi clic. Quando il cliente accetta, il preventivo diventa un lavoro con le rate 40/30/30.', actions: '<a class="btn" href="#/preventivi/nuovo">Nuovo preventivo</a>' })
     + `<section class="kpis kpis--3">
         <div class="kpi"><span class="kpi-label">In attesa di risposta</span><strong class="kpi-value">${eur0(value('inviato'))}</strong><span class="kpi-sub">${n('inviato')} preventivi inviati</span></div>
         <div class="kpi kpi--accent"><span class="kpi-label">Accettati</span><strong class="kpi-value">${eur0(value('accettato'))}</strong><span class="kpi-sub">${n('accettato')} preventivi</span></div>
@@ -419,7 +489,7 @@ function quoteEditor(view, { id }) {
   if (id === 'nuovo') {
     if (!db.all('clients').length) {
       draft = null;
-      return `<a class="crumb" href="#/preventivi">← Preventivi</a>` + head({ kicker: ['02', 'Nuovo preventivo'], title: 'Prima serve un cliente' })
+      return `<a class="crumb" href="#/preventivi">← Preventivi</a>` + head({ kicker: ['03', 'Nuovo preventivo'], title: 'Prima serve un cliente' })
         + empty('Per creare un preventivo aggiungi prima il cliente.', '<button class="btn" data-act="newClientQ">Nuovo cliente</button>');
     }
     const params = new URLSearchParams(location.hash.split('?')[1] || '');
@@ -449,7 +519,7 @@ function quoteEditor(view, { id }) {
   const pl = s.pricelist || [];
   return `<a class="crumb" href="#/preventivi">← Preventivi</a>`
     + head({
-      kicker: ['02', isNew ? 'Nuovo preventivo' : 'Preventivo'], title: `<span class="mono">${esc(q.number)}</span>`,
+      kicker: ['03', isNew ? 'Nuovo preventivo' : 'Preventivo'], title: `<span class="mono">${esc(q.number)}</span>`,
       lead: isNew ? 'Compila i dati, aggiungi le voci dal listino e salva.' : `${pill('quote', M.quoteEffectiveStatus(q))}${q.projectId && db.get('projects', q.projectId) ? ` <a class="lnk" href="#/lavori/${q.projectId}">Vai al lavoro collegato →</a>` : ''}`,
       actions: `${isNew ? '' : `<a class="btn btn-secondary" href="#/preventivi/${q.id}/stampa">Anteprima e PDF</a>`}<button class="btn" data-act="save">Salva</button>`,
     })
@@ -672,7 +742,7 @@ function projectsList() {
   const rows = all.filter((p) => st === 'all' || (st === 'aperti' ? openSet.includes(p.status) : p.status === st))
     .sort((a, b) => (a.dueDate || '9999').localeCompare(b.dueDate || '9999'));
   const n = (s) => all.filter((p) => p.status === s).length;
-  return head({ kicker: ['03', 'Produzione'], title: 'Lavori', lead: 'Siti, web app e gestionali in corso: avanzamento, consegne, attività e rate di pagamento.', actions: '<button class="btn" data-act="new">Nuovo lavoro</button>' })
+  return head({ kicker: ['04', 'Produzione'], title: 'Lavori', lead: 'Siti, web app e gestionali in corso: avanzamento, consegne, attività e rate di pagamento.', actions: '<button class="btn" data-act="new">Nuovo lavoro</button>' })
     + `<div class="toolbar">${chips('status', [['aperti', 'Aperti', all.filter((p) => openSet.includes(p.status)).length], ...M.STATUS.project.map(([v, l]) => [v, l, n(v)]), ['all', 'Tutti', all.length]], st)}${searchBox('projects', 'Cerca lavoro o cliente…')}</div>`
     + (rows.length ? `<div class="proj-grid">${rows.map((p, i) => {
       const paid = M.projectPaid(p);
@@ -704,7 +774,7 @@ function projectDetail(view, { id }) {
   const maint = db.all('maintenances').filter((m) => m.projectId === id);
   return `<a class="crumb" href="#/lavori">← Lavori</a>`
     + head({
-      kicker: ['03', esc(p.kind || 'Lavoro')], title: esc(p.title),
+      kicker: ['04', esc(p.kind || 'Lavoro')], title: esc(p.title),
       lead: `${pill('project', p.status)} ${clientLink(p.clientId)}${quote ? ` · da <a class="lnk" href="#/preventivi/${quote.id}">${esc(quote.number)}</a>` : ''}${quote?.contract ? ` · <a class="lnk" href="#/preventivi/${quote.id}/contratto">contratto ${quote.contract.status === 'firmato' ? 'firmato' : 'da firmare'}</a>` : ''}`,
       actions: '<button class="btn btn-secondary" data-act="appt">Impegno</button><button class="btn btn-secondary" data-act="edit">Modifica</button>',
     })
@@ -813,7 +883,7 @@ function maintList() {
   const mrr = active.reduce((a, m) => a + M.maintenanceFee(m), 0);
   const base = active.filter((m) => m.plan === 'base').length;
   const plus = active.filter((m) => m.plan === 'plus').length;
-  return head({ kicker: ['04', 'Ricorrenti'], title: 'Manutenzioni', lead: 'Canoni Base (30 €/mese) e Plus (60 €/mese), minimo 12 mesi. Rinnovi, domini, ore usate e interventi.', actions: '<button class="btn" data-act="new">Nuovo contratto</button>' })
+  return head({ kicker: ['05', 'Ricorrenti'], title: 'Manutenzioni', lead: 'Canoni Base (30 €/mese) e Plus (60 €/mese), minimo 12 mesi. Rinnovi, domini, ore usate e interventi.', actions: '<button class="btn" data-act="new">Nuovo contratto</button>' })
     + `<section class="kpis kpis--3">
         <div class="kpi kpi--accent"><span class="kpi-label">Entrate ricorrenti</span><strong class="kpi-value">${eur0(mrr)}<small>/mese</small></strong><span class="kpi-sub">${eur0(mrr * 12)} l'anno</span></div>
         <div class="kpi"><span class="kpi-label">Contratti attivi</span><strong class="kpi-value">${active.length}</strong><span class="kpi-sub">${base} Base · ${plus} Plus · ${active.length - base - plus} altri</span></div>
@@ -843,7 +913,7 @@ function maintDetail(view, { id }) {
   const proj = m.projectId && db.get('projects', m.projectId);
   return `<a class="crumb" href="#/manutenzioni">← Manutenzioni</a>`
     + head({
-      kicker: ['04', 'Contratto di manutenzione'], title: `Piano ${esc(plan.label)} · ${esc(M.clientName(m.clientId))}`,
+      kicker: ['05', 'Contratto di manutenzione'], title: `Piano ${esc(plan.label)} · ${esc(M.clientName(m.clientId))}`,
       lead: `${pill('maintenance', m.status)} ${clientLink(m.clientId)}${proj ? ` · <a class="lnk" href="#/lavori/${proj.id}">${esc(proj.title)}</a>` : ''}`,
       actions: '<button class="btn btn-secondary" data-act="edit">Modifica</button><button class="btn btn-secondary" data-act="appt">Impegno</button><button class="btn" data-act="log">Registra intervento</button>',
     })
@@ -914,7 +984,7 @@ function invoicesList() {
   const rows = all.filter(pick).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
   const inYear = all.filter((i) => (i.date || '').startsWith(yr) && i.status !== 'annullata');
   const sum = (xs) => xs.reduce((a, i) => a + (Number(i.amount) || 0), 0);
-  return head({ kicker: ['05', 'Amministrazione'], title: 'Fatture e incassi', lead: 'Il registro per sapere chi deve pagare e quando. La fattura elettronica si emette con il tuo software SdI: qui segui numeri, scadenze e incassi.', actions: '<button class="btn" data-act="new">Nuova fattura</button>' })
+  return head({ kicker: ['06', 'Amministrazione'], title: 'Fatture e incassi', lead: 'Il registro per sapere chi deve pagare e quando. La fattura elettronica si emette con il tuo software SdI: qui segui numeri, scadenze e incassi.', actions: '<button class="btn" data-act="new">Nuova fattura</button>' })
     + `<section class="kpis kpis--3">
         <div class="kpi"><span class="kpi-label">Fatturato ${esc(yr)}</span><strong class="kpi-value">${eur0(sum(inYear.filter((i) => i.status !== 'da-emettere')))}</strong><span class="kpi-sub">imponibile emesso</span></div>
         <div class="kpi kpi--accent"><span class="kpi-label">Incassato ${esc(yr)}</span><strong class="kpi-value">${eur0(sum(inYear.filter((i) => i.status === 'pagata')))}</strong><span class="kpi-sub">imponibile</span></div>
@@ -965,7 +1035,7 @@ function deadlines() {
         : e.src === 'agendly' ? '' : `<span class="ag-acts"><span class="ag-src">${esc({ invoice: 'da fattura', project: 'da lavoro', tranche: 'da lavoro', maintenance: 'da contratto', domain: 'da contratto', quote: 'da preventivo', f24: 'da imposte' }[e.src] || '')}</span>${toAg(e)}</span>`}
     </li>`;
   const toAg = (e) => (e.date >= today() && !e.done ? `<button class="btn-text" data-act="toAg" data-date="${esc(e.date)}" data-title="${esc(e.title)}" data-client="${esc(e.clientId || '')}">→ Agendly</button>` : '');
-  return head({ kicker: ['07', 'Agenda'], title: 'Scadenze', lead: `Consegne, rate, fatture, rinnovi e domini raccolti in automatico, le scadenze che aggiungi tu${AG.agendlySession() ? ' e i tuoi impegni di Agendly' : ''}.`, actions: '<button class="btn btn-secondary" data-act="appt">Impegno in Agendly</button><button class="btn" data-act="new">Nuova scadenza</button>' })
+  return head({ kicker: ['08', 'Agenda'], title: 'Scadenze', lead: `Consegne, rate, fatture, rinnovi e domini raccolti in automatico, le scadenze che aggiungi tu${AG.agendlySession() ? ' e i tuoi impegni di Agendly' : ''}.`, actions: '<button class="btn btn-secondary" data-act="appt">Impegno in Agendly</button><button class="btn" data-act="new">Nuova scadenza</button>' })
     + (AG.agendlySession() ? (AG.agendlyState().error ? `<p class="f-note">${esc(AG.agendlyState().error)}</p>` : '') : '<p class="f-note">Collega Agendly in <a class="lnk" href="#/impostazioni">Impostazioni</a> per vedere qui anche i tuoi appuntamenti e fissarne di nuovi con la notifica.</p>')
     + `<div class="toolbar">${chips('show', [['todo', 'Da fare'], ['all', 'Tutte']], show)}</div>`
     + (late.length ? `<section class="card card--late"><div class="card-head"><h2>In ritardo</h2><span class="card-meta">${late.length}</span></div><ul class="agenda" role="list">${late.map(row).join('')}</ul></section>` : '')
@@ -1025,7 +1095,7 @@ function conti() {
   const regimeWarn = !M.isForfettario() ? '<p class="f-note">Il regime fiscale in Impostazioni è ordinario: questa pagina calcola le imposte del forfettario.</p>' : '';
 
   return head({
-    kicker: ['06', 'Amministrazione'], title: 'Conti e imposte',
+    kicker: ['07', 'Amministrazione'], title: 'Conti e imposte',
     lead: 'Entrate e uscite dell\'anno, quanto mettere da parte e quando pagare gli F24 del regime forfettario. Sono stime: falle controllare al commercialista.',
     actions: '<button class="btn btn-secondary" data-act="params">Parametri fiscali</button><button class="btn" data-act="newExp">Nuova spesa</button>',
   })
@@ -1156,7 +1226,7 @@ const settingsFields = [
 ];
 function settingsPage() {
   const s = M.settings();
-  return head({ kicker: ['08', 'Studio'], title: 'Impostazioni', lead: 'Dati che compaiono sui preventivi, listino e copie di sicurezza.' })
+  return head({ kicker: ['09', 'Studio'], title: 'Impostazioni', lead: 'Dati che compaiono sui preventivi, listino e copie di sicurezza.' })
     + `<form class="card" id="setForm" novalidate><div class="card-head"><h2>Dati dello studio</h2></div>
         <div class="form-grid">${settingsFields.map((f) => fieldHtml(f, s[f.k])).join('')}</div>
         <div class="card-foot"><button class="btn">Salva i dati</button></div></form>
@@ -1273,6 +1343,8 @@ export const routes = [
   { path: '/', nav: 'home', title: 'Panoramica', render: resetDraft(dashboard), bind: bindDashboard },
   { path: '/clienti', nav: 'clienti', title: 'Clienti', render: resetDraft(clientsList), bind: bindClients },
   { path: '/clienti/:id', nav: 'clienti', title: 'Cliente', render: resetDraft(clientDetail), bind: bindClient },
+  { path: '/potenziali', nav: 'potenziali', title: 'Potenziali clienti', render: resetDraft(prospectsList), bind: bindProspects },
+  { path: '/potenziali/:id', nav: 'potenziali', title: 'Potenziali clienti', render: resetDraft(prospectsList), bind: bindProspects },
   { path: '/preventivi', nav: 'preventivi', title: 'Preventivi', render: (v, p) => { draft = null; return quotesList(v, p); }, bind: bindQuotes },
   { path: '/preventivi/:id', nav: 'preventivi', title: 'Preventivo', render: quoteEditor, bind: bindQuote },
   { path: '/preventivi/:id/contratto', nav: 'preventivi', title: 'Contratto', render: contractPage, bind: bindContract },

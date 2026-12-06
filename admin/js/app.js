@@ -154,6 +154,7 @@ function bindSearch() {
     const hits = [];
     const has = (...xs) => xs.some((x) => String(x || '').toLowerCase().includes(q));
     for (const c of db.all('clients')) if (has(c.name, c.contact, c.email, c.vat, c.city)) hits.push(['Cliente', c.name, `#/clienti/${c.id}`]);
+    for (const p of db.all('prospects')) if (has(p.name, p.sector, p.offer, p.phone)) hits.push(['Potenziale', `${p.name}${p.sector ? ` · ${p.sector}` : ''}`, `#/potenziali/${p.id}`]);
     for (const x of db.all('quotes')) if (has(x.number, x.title)) hits.push(['Preventivo', `${x.number} · ${x.title || ''}`, `#/preventivi/${x.id}`]);
     for (const p of db.all('projects')) if (has(p.title, p.url)) hits.push(['Lavoro', p.title, `#/lavori/${p.id}`]);
     for (const i of db.all('invoices')) if (has(i.number, i.description)) hits.push(['Fattura', `${i.number} · ${i.description || ''}`, '#/fatture']);

@@ -69,3 +69,9 @@ In **Impostazioni → Collega Agendly** si entra con l'account di Agendly (proge
 - Il testo parte dalle bozze in `contratti/` (sito web, manutenzione, art. 28 GDPR), adattato al forfettario e ai dati di Impostazioni (titolare, P.IVA, C.F., PEC, IBAN, REA). Con un cliente privato cambia le clausole da consumatore.
 - Stati: bozza, inviato, firmato (data, modo di firma, dove si trova il file). Il contratto è salvato nel campo `contract` del preventivo: le regole Firestore non cambiano.
 - **Da far rivedere a un avvocato prima dell'uso.**
+
+## Potenziali clienti
+
+- Sezione `#/potenziali` (menu 02): elenco delle attività da contattare con nome, posizione su Google Maps (link incollato da Maps oppure indirizzo scritto a mano, il pulsante "Maps" lo cerca), ramo (con suggerimenti), prodotto da proporre, stato (Da contattare, Contattato, Interessato, Diventato cliente, Non interessato), telefono e note facoltativi.
+- "Diventa cliente" apre la scheda nuovo cliente già compilata (nome, telefono, indirizzo, note con ramo e prodotto) e collega il potenziale al cliente creato.
+- **Regole Firestore**: la collezione `prospects` è nuova, quindi va ripubblicato `admin/firestore.rules` (Firebase console > Firestore > Regole). Finché non lo fai il resto del gestionale funziona e la sezione mostra un avviso.

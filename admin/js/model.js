@@ -10,6 +10,7 @@ export const STATUS = {
   quote: [['bozza', 'Bozza', 'muted'], ['inviato', 'Inviato', 'info'], ['accettato', 'Accettato', 'ok'], ['rifiutato', 'Rifiutato', 'bad'], ['scaduto', 'Scaduto', 'warn']],
   project: [['da-iniziare', 'Da iniziare', 'muted'], ['in-corso', 'In corso', 'info'], ['in-revisione', 'In revisione', 'warn'], ['consegnato', 'Consegnato', 'ok'], ['in-pausa', 'In pausa', 'muted'], ['annullato', 'Annullato', 'bad']],
   maintenance: [['attivo', 'Attivo', 'ok'], ['sospeso', 'Sospeso', 'warn'], ['disdetto', 'Disdetto', 'muted']],
+  prospect: [['da-contattare', 'Da contattare', 'muted'], ['contattato', 'Contattato', 'info'], ['interessato', 'Interessato', 'warn'], ['cliente', 'Diventato cliente', 'ok'], ['non-interessato', 'Non interessato', 'bad']],
   invoice: [['da-emettere', 'Da emettere', 'muted'], ['emessa', 'Emessa', 'info'], ['pagata', 'Pagata', 'ok'], ['annullata', 'Annullata', 'muted']],
 };
 export const statusOpts = (k) => STATUS[k].map(([v, l]) => [v, l]);
@@ -210,6 +211,29 @@ export function agenda({ from = addDays(today(), -60), to = addDays(today(), 120
   return ev.sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')));
 }
 
+/* ---------- Potenziali clienti ---------- */
+// What Frame Lab can offer (products in the showcase + services on the price list).
+export const OFFERS = ['Sito web', 'Sito + gestionale', 'Landing e annunci', 'Web app su misura', 'Nexogo', 'Gestora', 'Bloom', 'Agendly', 'Kairo', 'FoodCost', 'Segreti in cucina', 'Da valutare'];
+export const SECTORS = ['Ristorante', 'Pizzeria', 'Bar', 'Pasticceria', 'Panificio', 'Hotel e B&B', 'Negozio', 'Parrucchiere', 'Centro estetico', 'Palestra', 'Studio professionale', 'Agenzia immobiliare', 'Artigiano', 'Officina', 'Associazione'];
+// Sector suggestions: the defaults plus whatever has already been typed.
+export const sectorList = () => Array.from(new Set([...SECTORS, ...db.all('prospects').map((p) => p.sector).filter(Boolean)])).sort((a, b) => a.localeCompare(b, 'it'));
+export const prospectFields = () => [
+  { k: 'name', label: 'Nome dell\'azienda', required: true, full: true },
+  { k: 'maps', label: 'Posizione su Google Maps', full: true, placeholder: 'Incolla il link di Maps (Condividi > Copia link) o scrivi l\'indirizzo', help: 'Va bene anche solo via e città: il pulsante "Maps" lo cerca per te.' },
+  { k: 'sector', label: 'Ramo', required: true, list: sectorList, placeholder: 'Es. Ristorante' },
+  { k: 'offer', label: 'Prodotto da proporre', type: 'select', required: true, options: OFFERS.map((o) => [o, o]), def: 'Sito web' },
+  { k: 'status', label: 'Stato', type: 'select', required: true, options: statusOpts('prospect'), def: 'da-contattare' },
+  { k: 'phone', label: 'Telefono', type: 'tel', help: 'Facoltativo' },
+  { k: 'notes', label: 'Note', type: 'textarea', full: true, rows: 2, placeholder: 'Facoltativo: chi hai sentito, cosa hanno detto, quando richiamare' },
+];
+// Link to open the place: the pasted Maps link, or a Maps search for whatever text was written.
+export function mapsHref(v) {
+  const t = String(v || '').trim();
+  if (!t) return '';
+  if (/^https:\/\/\S+$/i.test(t)) return t;
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(t)}`;
+}
+
 /* ---------- Form schemas ---------- */
 export const clientFields = [
   { k: 'name', label: 'Ragione sociale o nome', required: true, full: true },
@@ -227,7 +251,7 @@ export const clientFields = [
   { k: 'zip', label: 'CAP' },
   { k: 'city', label: 'Città' },
   { k: 'province', label: 'Provincia' },
-  { k: 'source', label: 'Come ci ha conosciuto', type: 'select', options: [['passaparola', 'Passaparola'], ['sito', 'Sito web'], ['social', 'Social'], ['whatsapp', 'WhatsApp'], ['evento', 'Evento'], ['altro', 'Altro']] },
+  { k: 'source', label: 'Come ci ha conosciuto', type: 'select', options: [['passaparola', 'Passaparola'], ['sito', 'Sito web'], ['social', 'Social'], ['whatsapp', 'WhatsApp'], ['evento', 'Evento'], ['contatto-diretto', 'Contatto diretto (potenziali clienti)'], ['altro', 'Altro']] },
   { k: 'notes', label: 'Note', type: 'textarea', full: true },
 ];
 
