@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'self'; form-action https://formsubmit.co; base-uri 'self'; object-src 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'self' https://europe-west1-framelab-admin.cloudfunctions.net; form-action https://formsubmit.co; base-uri 'self'; object-src 'none'" />
   <title>Nexogo | Frame Lab</title>
   <meta name="description" content="Nexogo è la piattaforma food delivery Frame Lab: app per i clienti, gestionale per il locale e app per i fattorini. Zero commissioni sugli ordini, abbonamento fisso." />
   <link rel="canonical" href="https://www.framelabweb.it/prodotti/nexogo.html" />
@@ -26,7 +26,9 @@
   <meta name="theme-color" content="#0B1020" />
   <link rel="preload" href="../assets/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="../styles.css" />
+  <link rel="stylesheet" href="../assistente.css" />
   <script src="../main.js"></script>
+  <script src="../assets/js/assistente.js" defer data-endpoint="https://europe-west1-framelab-admin.cloudfunctions.net/assistente"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Vai al contenuto</a>

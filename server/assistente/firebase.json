@@ -1,0 +1,10 @@
+{
+  "functions": [
+    {
+      "source": ".",
+      "codebase": "assistente",
+      "runtime": "nodejs22",
+      "ignore": ["node_modules", ".git", "test", "*.md", "anteprima"]
+    }
+  ]
+}
