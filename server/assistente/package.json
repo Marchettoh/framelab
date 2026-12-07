@@ -1,0 +1,16 @@
+{
+  "name": "framelab-assistente",
+  "private": true,
+  "type": "module",
+  "main": "index.js",
+  "engines": { "node": "22" },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "deploy": "firebase deploy --only functions:assistente --project framelab-admin"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
+    "firebase-admin": "^14.5.1",
+    "firebase-functions": "^7.4.0"
+  }
+}

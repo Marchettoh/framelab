@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'self'; form-action https://formsubmit.co; base-uri 'self'; object-src 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'self' https://europe-west1-framelab-admin.cloudfunctions.net; form-action https://formsubmit.co; base-uri 'self'; object-src 'none'" />
   <title>Frame Lab | Siti web, gestionali e app a Verona</title>
   <meta name="description" content="Frame Lab è il mio studio a Verona: realizzo siti web, gestionali su misura e app per aziende e attività locali. Prezzi fissi, scrivimi su WhatsApp." />
   <link rel="canonical" href="https://www.framelabweb.it/" />
@@ -33,7 +33,9 @@
   <meta name="apple-mobile-web-app-title" content="Frame Lab" />
   <link rel="preload" href="assets/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="assistente.css" />
   <script src="main.js"></script>
+  <script src="assets/js/assistente.js" defer data-endpoint="https://europe-west1-framelab-admin.cloudfunctions.net/assistente"></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",

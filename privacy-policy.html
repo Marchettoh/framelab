@@ -107,6 +107,7 @@
         <ul>
           <li><strong>Modulo di contatto</strong>: nome, indirizzo email e testo del messaggio.</li>
           <li><strong>Email, telefono o WhatsApp</strong>: i dati che scegli di comunicarmi scrivendomi o chiamandomi.</li>
+          <li><strong>Chat con l'assistente automatico</strong>: le domande che scrivi nella chat (vedi punto 5).</li>
         </ul>
         <p>Il sito non usa strumenti di analisi statistica né di profilazione.</p>
 
@@ -119,13 +120,24 @@
         <h2>4. Modulo di contatto e fornitore FormSubmit</h2>
         <p>Il modulo di contatto è gestito dal servizio FormSubmit (formsubmit.co), che riceve i dati inseriti e li inoltra al mio indirizzo email. <span class="todo">[Verificare con il fornitore sede, eventuale trasferimento dei dati fuori dall'UE e relative garanzie (art. 44 e ss. GDPR); valutare la nomina a responsabile del trattamento.]</span></p>
 
-        <h2>5. Conservazione</h2>
+        <h2 id="assistente">5. Chat con l'assistente automatico</h2>
+        <p>Nelle pagine del sito trovi una chat, "l'assistente di Marco", che risponde in automatico alle domande su servizi, prezzi e prodotti. Le risposte sono generate da un modello di intelligenza artificiale (Claude, di Anthropic) a partire solo dalle informazioni pubblicate su questo sito: possono contenere imprecisioni e non sono un preventivo. Prezzi e tempi definitivi li confermo io.</p>
+        <ul>
+          <li><strong>Cosa viene trattato</strong>: il testo che scrivi nella chat e le risposte, inviati a una funzione su Google Cloud (Firebase, regione europe-west1) che li inoltra ad Anthropic per generare la risposta. Non scrivere nella chat dati sensibili o dati di altre persone.</li>
+          <li><strong>Cosa non viene conservato</strong>: non salvo le conversazioni. La conversazione resta solo nel tuo browser (sessionStorage) e si cancella quando chiudi la scheda.</li>
+          <li><strong>Limiti contro gli abusi</strong>: per limitare il numero di messaggi conservo per al massimo 48 ore un contatore orario associato a un'impronta non reversibile (hash) del tuo indirizzo IP.</li>
+          <li><strong>Passaggio a WhatsApp</strong>: se lo scegli, la chat prepara un messaggio che invii tu da WhatsApp. Da quel momento vale quanto indicato per i contatti via WhatsApp.</li>
+          <li><strong>Base giuridica</strong>: misure precontrattuali su tua richiesta (art. 6.1.b GDPR) e legittimo interesse alla sicurezza del servizio (art. 6.1.f GDPR).</li>
+        </ul>
+        <p><span class="todo">[Verificare con un professionista: trasferimento dei dati verso Anthropic (USA) e relative garanzie (art. 44 e ss. GDPR), nomina di Google e Anthropic come responsabili del trattamento, periodo di conservazione dei dati da parte di Anthropic secondo le sue condizioni commerciali.]</span></p>
+
+        <h2>6. Conservazione</h2>
         <p>Le richieste di contatto sono conservate per il tempo necessario a gestirle e comunque non oltre 24 mesi, salvo l'instaurarsi di un rapporto contrattuale.</p>
 
-        <h2>6. Comunicazione a terzi</h2>
-        <p>I dati non sono venduti né comunicati a terzi, salvo i fornitori tecnici che mi servono per gestire il sito e la posta (hosting del sito su GitHub Pages, servizio email, FormSubmit per il modulo), che operano secondo le istruzioni del titolare.</p>
+        <h2>7. Comunicazione a terzi</h2>
+        <p>I dati non sono venduti né comunicati a terzi, salvo i fornitori tecnici che mi servono per gestire il sito e la posta (hosting del sito su GitHub Pages, servizio email, FormSubmit per il modulo, Google Cloud e Anthropic per la chat con l'assistente), che operano secondo le istruzioni del titolare.</p>
 
-        <h2>7. I tuoi diritti</h2>
+        <h2>8. I tuoi diritti</h2>
         <p>Puoi esercitare in qualsiasi momento i diritti di accesso, rettifica, cancellazione, limitazione, portabilità e opposizione (artt. 15-22 GDPR) scrivendo a <a href="mailto:info@framelabweb.it">info@framelabweb.it</a>. Hai inoltre diritto di proporre reclamo al Garante per la protezione dei dati personali.</p>
       </article>
     </div>
