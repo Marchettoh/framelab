@@ -4,23 +4,25 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'self'; form-action https://formsubmit.co; base-uri 'self'; object-src 'none'" />
-  <title>Frame Lab | Software house a Verona: gestionali, app e piattaforme web</title>
-  <meta name="description" content="Frame Lab è una software house di Verona: gestionali su misura, applicazioni web e mobile, prodotti SaaS e integrazioni tra i sistemi aziendali." />
+  <title>Frame Lab | Siti web, gestionali e app a Verona</title>
+  <meta name="description" content="Frame Lab è il mio studio a Verona: realizzo siti web, gestionali su misura e app per aziende e attività locali. Prezzi fissi, scrivimi su WhatsApp." />
   <link rel="canonical" href="https://www.framelabweb.it/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Frame Lab" />
-  <meta property="og:title" content="Frame Lab | Software house a Verona" />
-  <meta property="og:description" content="Gestionali, app e piattaforme web progettati sui processi della tua azienda. Ideas into reality." />
+  <meta property="og:title" content="Frame Lab | Siti web, gestionali e app a Verona" />
+  <meta property="og:description" content="Siti web, gestionali su misura e app per aziende e attività locali, progettati e sviluppati da me a Verona." />
   <meta property="og:url" content="https://www.framelabweb.it/" />
   <meta property="og:image" content="https://www.framelabweb.it/icons/og-image.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:locale" content="it_IT" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Frame Lab | Software house a Verona" />
-  <meta name="twitter:description" content="Gestionali, app e piattaforme web progettati sui processi della tua azienda." />
+  <meta name="twitter:title" content="Frame Lab | Siti web, gestionali e app a Verona" />
+  <meta name="twitter:description" content="Siti web, gestionali su misura e app per aziende e attività locali, progettati e sviluppati da me a Verona." />
   <meta name="twitter:image" content="https://www.framelabweb.it/icons/og-image.png" />
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="icons/favicon-96.png" sizes="96x96" type="image/png" />
+  <link rel="icon" href="icons/favicon-48.png" sizes="48x48" type="image/png" />
   <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <link rel="manifest" href="manifest.webmanifest" />
@@ -35,15 +37,32 @@
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "Organization",
-    "name": "Frame Lab",
-    "legalName": "Frame Lab di Dalla Via Marco",
-    "url": "https://www.framelabweb.it/",
-    "logo": "https://www.framelabweb.it/icons/icon-512.png",
-    "email": "info@framelabweb.it",
-    "telephone": "+393755206422",
-    "address": { "@type": "PostalAddress", "addressLocality": "Verona", "addressCountry": "IT" },
-    "founder": { "@type": "Person", "name": "Marco Dalla Via" }
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://www.framelabweb.it/#website",
+        "name": "Frame Lab",
+        "alternateName": ["Frame Lab Verona", "framelabweb.it"],
+        "url": "https://www.framelabweb.it/",
+        "inLanguage": "it-IT",
+        "publisher": { "@id": "https://www.framelabweb.it/#organization" }
+      },
+      {
+        "@type": ["Organization", "ProfessionalService"],
+        "@id": "https://www.framelabweb.it/#organization",
+        "name": "Frame Lab",
+        "legalName": "Frame Lab di Dalla Via Marco",
+        "url": "https://www.framelabweb.it/",
+        "logo": "https://www.framelabweb.it/icons/icon-512.png",
+        "image": "https://www.framelabweb.it/icons/og-image.png",
+        "description": "Siti web, gestionali su misura e app per aziende e attività locali, a Verona.",
+        "email": "info@framelabweb.it",
+        "telephone": "+393755206422",
+        "address": { "@type": "PostalAddress", "addressLocality": "Verona", "addressRegion": "VR", "addressCountry": "IT" },
+        "areaServed": "IT",
+        "founder": { "@type": "Person", "name": "Marco Dalla Via" }
+      }
+    ]
   }
   </script>
 </head>
