@@ -1,4 +1,4 @@
-# L'assistente di Marco (chat IA del sito)
+# Diego, l'assistente di Marco (chat IA del sito)
 
 Chat in basso a destra su home, prezzi, fondatori e pagine prodotto. Risponde con **Claude Haiku 5.5** (`claude-haiku-5-5`) usando solo le informazioni in `knowledge.js`, e quando serve prepara un messaggio WhatsApp per Marco.
 

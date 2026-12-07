@@ -1,4 +1,4 @@
-// FRAME LAB - "L'assistente di Marco": chat sul sito che risponde prima di WhatsApp.
+// FRAME LAB - Diego, "l'assistente di Marco": chat sul sito che risponde prima di WhatsApp.
 // Miglioramento progressivo: senza JS resta il pulsante WhatsApp della pagina.
 // Configurazione dal tag <script>: data-endpoint (funzione server) oppure data-demo (anteprima).
 // Nessun tracciamento: la conversazione resta nel sessionStorage della scheda.
@@ -21,7 +21,7 @@
     'Come funziona la promo fondatori?',
     'Cosa fa Gestora?'
   ];
-  var GREETING = 'Ciao! Sono l\'assistente di Marco. Ti dico subito prezzi, cosa è incluso e come funzionano i prodotti di Frame Lab. Quando vuoi, ti passo a Marco su WhatsApp con un messaggio già pronto.';
+  var GREETING = 'Ciao! Sono Diego, l\'assistente di Marco. Ti dico subito prezzi, cosa è incluso e come funzionano i prodotti di Frame Lab. Quando vuoi, ti passo a Marco su WhatsApp con un messaggio già pronto.';
 
   var state = { messages: [], busy: false, open: false };
   var els = {};
@@ -134,7 +134,7 @@
     var fabCore = el('span', 'fla-fab-core');
     fabCore.appendChild(svg(['M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.2 3.6c-.5.4-1.3.1-1.3-.6V16A2.5 2.5 0 0 1 4 13.5z']));
     var fabLabel = el('span', 'fla-fab-label', 'Chiedi a me');
-    var fabSr = el('span', 'sr-only', 'Apri la chat con l\'assistente di Marco');
+    var fabSr = el('span', 'sr-only', 'Apri la chat con Diego, l\'assistente di Marco');
     fab.appendChild(fabRing);
     fab.appendChild(fabCore);
     fab.appendChild(fabLabel);
@@ -144,7 +144,7 @@
     var teaser = el('button', 'fla-teaser');
     teaser.type = 'button';
     teaser.appendChild(el('b', null, 'Hai una domanda su prezzi o prodotti?'));
-    teaser.appendChild(el('span', null, 'Ti rispondo subito, poi se vuoi ti passo a Marco.'));
+    teaser.appendChild(el('span', null, 'Sono Diego: ti rispondo subito, poi se vuoi ti passo a Marco.'));
 
     // Pannello
     var panel = el('section', 'fla-panel');
@@ -156,14 +156,14 @@
     panel.tabIndex = -1;
 
     var head = el('header', 'fla-head');
-    var avatar = el('span', 'fla-avatar', 'F');
+    var avatar = el('span', 'fla-avatar', 'D');
     avatar.setAttribute('aria-hidden', 'true');
     var titles = el('div', 'fla-titles');
-    var title = el('h2', 'fla-title', 'L\'assistente di Marco');
+    var title = el('h2', 'fla-title', 'Diego');
     title.id = 'fla-title';
     var sub = el('p', 'fla-sub');
     sub.appendChild(el('span', 'fla-dot'));
-    sub.appendChild(document.createTextNode(DEMO ? 'Anteprima con risposte di esempio' : 'Risponde subito, poi ti passa a Marco'));
+    sub.appendChild(document.createTextNode(DEMO ? 'Anteprima con risposte di esempio' : 'L\'assistente di Marco, risponde subito'));
     titles.appendChild(title);
     titles.appendChild(sub);
     var waTop = el('a', 'fla-wa-top', 'WhatsApp');
@@ -286,7 +286,7 @@
     if (on) {
       var row = el('div', 'fla-msg fla-msg--assistant fla-typing');
       var b = el('div', 'fla-bubble');
-      b.setAttribute('aria-label', 'L\'assistente sta scrivendo');
+      b.setAttribute('aria-label', 'Diego sta scrivendo');
       for (var i = 0; i < 3; i++) b.appendChild(el('span', 'fla-typing-dot'));
       row.appendChild(b);
       els.log.appendChild(row);
@@ -319,7 +319,7 @@
 
   var ERRORS = {
     ip: 'Hai fatto tante domande in poco tempo. Per continuare scrivi direttamente a Marco: ti risponde lui.',
-    day: 'Oggi l\'assistente ha già risposto a tantissime domande. Scrivi direttamente a Marco: ti risponde lui.',
+    day: 'Oggi Diego ha già risposto a tantissime domande. Scrivi direttamente a Marco: ti risponde lui.',
     generic: 'Non riesco a rispondere in questo momento. Scrivi direttamente a Marco su WhatsApp: ti risponde lui.'
   };
 
