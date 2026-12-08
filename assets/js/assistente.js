@@ -52,6 +52,29 @@
     return s;
   }
 
+  // Simbolo F di Frame Lab (stesso disegno del logo), per avatar e pulsante
+  function mark() {
+    var NS = 'http://www.w3.org/2000/svg';
+    var s = document.createElementNS(NS, 'svg');
+    s.setAttribute('viewBox', '0 0 64 64');
+    s.setAttribute('aria-hidden', 'true');
+    s.setAttribute('focusable', 'false');
+    s.setAttribute('class', 'fla-mark');
+    var g = document.createElementNS(NS, 'g');
+    g.setAttribute('transform', 'skewX(-10)');
+    g.setAttribute('fill', 'none');
+    g.setAttribute('stroke-width', '12');
+    g.setAttribute('stroke-linejoin', 'round');
+    [['M58 14H32Q18 14 18 26V33', 'fla-mark-a'], ['M46 41H18V56', 'fla-mark-b']].forEach(function (d) {
+      var p = document.createElementNS(NS, 'path');
+      p.setAttribute('d', d[0]);
+      p.setAttribute('class', d[1]);
+      g.appendChild(p);
+    });
+    s.appendChild(g);
+    return s;
+  }
+
   function waLink(text) {
     return 'https://wa.me/' + WA_NUMBER + (text ? '?text=' + encodeURIComponent(text) : '');
   }
@@ -132,8 +155,11 @@
     var fabRing = el('span', 'fla-fab-ring');
     fabRing.setAttribute('aria-hidden', 'true');
     var fabCore = el('span', 'fla-fab-core');
-    fabCore.appendChild(svg(['M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.2 3.6c-.5.4-1.3.1-1.3-.6V16A2.5 2.5 0 0 1 4 13.5z']));
-    var fabLabel = el('span', 'fla-fab-label', 'Chiedi a me');
+    fabCore.appendChild(mark());
+    fabCore.appendChild(el('span', 'fla-online'));
+    var fabLabel = el('span', 'fla-fab-label');
+    fabLabel.appendChild(el('small', null, 'Assistente di Marco'));
+    fabLabel.appendChild(el('b', null, 'Chiedi a Diego'));
     var fabSr = el('span', 'sr-only', 'Apri la chat con Diego, l\'assistente di Marco');
     fab.appendChild(fabRing);
     fab.appendChild(fabCore);
@@ -156,14 +182,23 @@
     panel.tabIndex = -1;
 
     var head = el('header', 'fla-head');
-    var avatar = el('span', 'fla-avatar', 'D');
+    var aurora = el('span', 'fla-aurora');
+    aurora.setAttribute('aria-hidden', 'true');
+    aurora.appendChild(el('span', 'fla-blob fla-blob--a'));
+    aurora.appendChild(el('span', 'fla-blob fla-blob--b'));
+    var avatar = el('span', 'fla-avatar');
     avatar.setAttribute('aria-hidden', 'true');
+    avatar.appendChild(el('span', 'fla-avatar-ring'));
+    var avatarCore = el('span', 'fla-avatar-core');
+    avatarCore.appendChild(mark());
+    avatar.appendChild(avatarCore);
+    avatar.appendChild(el('span', 'fla-online'));
     var titles = el('div', 'fla-titles');
     var title = el('h2', 'fla-title', 'Diego');
     title.id = 'fla-title';
     var sub = el('p', 'fla-sub');
-    sub.appendChild(el('span', 'fla-dot'));
-    sub.appendChild(document.createTextNode(DEMO ? 'Anteprima con risposte di esempio' : 'L\'assistente di Marco, risponde subito'));
+    sub.appendChild(document.createTextNode(DEMO ? 'Anteprima con risposte di esempio' : 'Online, risponde subito'));
+    titles.appendChild(el('p', 'fla-eyebrow', 'Assistente di Marco'));
     titles.appendChild(title);
     titles.appendChild(sub);
     var waTop = el('a', 'fla-wa-top', 'WhatsApp');
@@ -175,6 +210,7 @@
     close.type = 'button';
     close.setAttribute('aria-label', 'Chiudi la chat');
     close.appendChild(svg(['M6.4 5 5 6.4 10.6 12 5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6L19 6.4 17.6 5 12 10.6z']));
+    head.appendChild(aurora);
     head.appendChild(avatar);
     head.appendChild(titles);
     head.appendChild(waTop);
@@ -190,6 +226,7 @@
     chips.setAttribute('aria-label', 'Domande frequenti');
     CHIPS.forEach(function (q) {
       var b = el('button', 'fla-chip', q);
+      b.style.setProperty('--i', String(CHIPS.indexOf(q)));
       b.type = 'button';
       b.addEventListener('click', function () { send(q); });
       chips.appendChild(b);
@@ -256,6 +293,7 @@
   function bubble(role, text, opts) {
     opts = opts || {};
     var row = el('div', 'fla-msg fla-msg--' + role);
+    if (role === 'assistant') row.appendChild(miniAvatar());
     var b = el('div', 'fla-bubble');
     if (role === 'assistant') renderText(b, text);
     else b.textContent = text;
@@ -265,6 +303,13 @@
     els.log.appendChild(row);
     scrollDown();
     return row;
+  }
+
+  function miniAvatar() {
+    var m = el('span', 'fla-mini');
+    m.setAttribute('aria-hidden', 'true');
+    m.appendChild(mark());
+    return m;
   }
 
   function waCard(text) {
@@ -285,6 +330,7 @@
   function typing(on) {
     if (on) {
       var row = el('div', 'fla-msg fla-msg--assistant fla-typing');
+      row.appendChild(miniAvatar());
       var b = el('div', 'fla-bubble');
       b.setAttribute('aria-label', 'Diego sta scrivendo');
       for (var i = 0; i < 3; i++) b.appendChild(el('span', 'fla-typing-dot'));
