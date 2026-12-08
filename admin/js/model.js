@@ -32,6 +32,8 @@ export const DEFAULT_PRICELIST = [
   { id: 'pagina', name: 'Pagina aggiuntiva', price: 120 },
   { id: 'copy', name: 'Testi (copywriting) per pagina', price: 60 },
   { id: 'ora', name: 'Ora di lavoro extra', price: 45 },
+  // Prepaid hours, added 2026-12-08: 5 hours at 40 €/h, valid 6 months.
+  { id: 'pacchetto-5h', name: 'Pacchetto 5 ore di lavoro (40 €/ora, da usare entro 6 mesi)', price: 200 },
   { id: 'base', name: 'Manutenzione Base (mese)', price: 30 },
   { id: 'plus', name: 'Manutenzione Plus (mese)', price: 60 },
   // Landing pages, added 2026-12-03 (same prices as prezzi.html).
@@ -46,8 +48,9 @@ export const DEFAULT_PRICELIST = [
   { id: 'plus-anno', name: 'Manutenzione Plus (anno, pagato in anticipo, -10%)', price: 648 },
 ];
 // Bump when DEFAULT_PRICELIST gains items: saved lists get the new ones once.
-export const PRICELIST_REV = 4;
-const PRICELIST_ADDED = { 2: ['landing', 'landing-ads', 'ads'], 3: ['logo', 'logo-kit'], 4: ['base-anno', 'plus-anno'] };
+export const PRICELIST_REV = 5;
+const PRICELIST_ADDED = { 2: ['landing', 'landing-ads', 'ads'], 3: ['logo', 'logo-kit'], 4: ['base-anno', 'plus-anno'], 5: ['pacchetto-5h'] };
+const PRICELIST_AFTER = { 'pacchetto-5h': 'ora' };
 export const PLANS = {
   base: { label: 'Base', fee: 30, minutes: 30 },
   plus: { label: 'Plus', fee: 60, minutes: 120 },
@@ -108,7 +111,10 @@ export function settings() {
     for (let r = rev + 1; r <= PRICELIST_REV; r++) {
       for (const id of PRICELIST_ADDED[r] || []) {
         const item = DEFAULT_PRICELIST.find((x) => x.id === id);
-        if (item && !list.some((x) => x.id === id || x.name === item.name)) list.push(item);
+        if (!item || list.some((x) => x.id === id || x.name === item.name)) continue;
+        // Keep the item next to the one it belongs with (e.g. prepaid hours after the hourly rate).
+        const after = PRICELIST_AFTER[id] ? list.findIndex((x) => x.id === PRICELIST_AFTER[id]) : -1;
+        if (after >= 0) list.splice(after + 1, 0, item); else list.push(item);
       }
     }
     out.pricelist = list;

@@ -136,10 +136,25 @@ async function editInvoice(id, defaults = {}) {
   const inv = id ? db.get('invoices', id) : { number: M.nextNumber('invoices', 'FT'), dueDate: addDays(today(), s.invoiceDueDays), regime: s.taxRegime, stampCharge: s.stampCharge, ...defaults };
   const f = M.fiscal(inv);
   const fields = M.invoiceFields(inv);
-  const data = await formDialog({
+  const pl = s.pricelist || [];
+  const pending = formDialog({
     title: id ? `Fattura ${inv.number}` : 'Nuova fattura', fields, data: inv,
-    extra: `<p class="f-note">Questo è il registro per seguire incassi e scadenze. La fattura elettronica va emessa e inviata allo SdI con il tuo software di fatturazione.${f.forf ? ` Regime forfettario: niente IVA, e sopra ${eur(M.STAMP_THRESHOLD)} va la marca da bollo da 2 €${f.stampCharge ? ', che qui viene addebitata al cliente' : ''}. Dicitura da riportare: "${esc(f.note)}"` : ''}</p>`,
+    extra: `${pl.length ? `<div class="pick pick--inv"><label for="invFromList" class="sr-only">Compila dal listino</label><select id="invFromList"><option value="">+ Compila dal listino</option>${pl.map((p, i) => `<option value="${i}">${esc(p.name)} · ${eur0(p.price)}</option>`).join('')}</select></div>` : ''}<p class="f-note">Questo è il registro per seguire incassi e scadenze. La fattura elettronica va emessa e inviata allo SdI con il tuo software di fatturazione.${f.forf ? ` Regime forfettario: niente IVA, e sopra ${eur(M.STAMP_THRESHOLD)} va la marca da bollo da 2 €${f.stampCharge ? ', che qui viene addebitata al cliente' : ''}. Dicitura da riportare: "${esc(f.note)}"` : ''}</p>`,
   });
+  // Picking a price list item fills description and amount (both stay editable).
+  const pick = document.getElementById('invFromList');
+  // Shown above the fields, so it is the first thing to use on a new invoice.
+  pick?.closest('form').querySelector('.form-grid').before(pick.parentElement);
+  pick?.addEventListener('change', () => {
+    const p = pl[Number(pick.value)];
+    if (!p) return;
+    const form = pick.closest('form');
+    form.elements.description.value = p.name;
+    form.elements.amount.value = p.price;
+    pick.value = '';
+    form.elements.amount.focus();
+  });
+  const data = await pending;
   if (!data) return;
   if (data.status === 'pagata' && !data.paidDate) data.paidDate = today();
   await db.save('invoices', { ...inv, ...data });

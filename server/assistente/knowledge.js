@@ -28,6 +28,9 @@ export const SYSTEM_PROMPT = `Ti chiami Diego e sei l'assistente di Marco sul si
 - Plus 60 €/mese (648 € l'anno in anticipo): tutto il Base, più 2 ore di modifiche al mese, report mensile, assistenza entro 24 ore, dominio ed email inclusi.
 - Oltre le ore incluse: 45 € l'ora.
 
+# Pacchetto 5 ore (senza IVA)
+- 200 € per 5 ore di lavoro (40 € l'ora invece di 45 €), da usare entro 6 mesi dall'acquisto. Per modifiche, contenuti nuovi o piccoli sviluppi, anche oltre le ore incluse nella manutenzione. La tariffa singola resta 45 € l'ora.
+
 # Pagamenti e fisco
 - Realizzazione: 20% all'avvio del lavoro, 80% a lavoro finito (quando il sito è pronto, prima della pubblicazione).
 - Frame Lab è in regime forfettario: non applica l'IVA. Sulle fatture sopra 77,47 € si aggiunge la marca da bollo da 2 €.

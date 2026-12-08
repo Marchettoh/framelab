@@ -1907,6 +1907,41 @@ body.menu-open .wa-fab, body.menu-open .to-top { opacity: 0; pointer-events: non
 .billing-thumb { position: absolute; z-index: -1; left: 4px; top: 4px; bottom: 4px; width: calc(50% - 4px); border-radius: 999px; background: var(--violet); box-shadow: 0 6px 18px -6px rgba(124, 58, 237, .9); transition: transform .35s var(--ease); }
 .billing[data-mode="year"] .billing-thumb { transform: translateX(100%); }
 
+/* Pacchetto 5 ore: banda larga con 5 segmenti che si accendono */
+.hours-pack {
+  position: relative; overflow: hidden; isolation: isolate;
+  display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto; align-items: center; gap: 1.2rem clamp(1.4rem, 3vw, 2.6rem);
+  margin-top: 1.2rem; padding: clamp(1.4rem, 2.6vw, 2rem) clamp(1.5rem, 2.6vw, 2.1rem);
+  border-radius: 24px; border: 1px solid rgba(167, 139, 250, .35);
+  background: radial-gradient(520px 220px at 0% 0%, rgba(124, 58, 237, .28), rgba(124, 58, 237, 0)), linear-gradient(180deg, rgba(20, 27, 51, .95), rgba(11, 16, 32, .95));
+  transition: border-color .25s var(--ease);
+}
+.hours-pack:hover { border-color: var(--violet-light); }
+.hours-kicker { margin-bottom: .45rem; font-size: .74rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--violet-light); }
+.hours-meter { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; align-self: center; }
+.hours-meter span { position: relative; height: 14px; border-radius: 4px; background: rgba(255, 255, 255, .07); overflow: hidden; transform: skewX(-12deg); }
+.hours-meter span::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(90deg, var(--violet), var(--violet-light)); box-shadow: 0 0 14px rgba(167, 139, 250, .7); transform-origin: left center; }
+.hours-price { display: grid; justify-items: start; }
+.hours-price .care-amount { margin-top: 0; }
+.hours-cta { margin-top: 1rem; --btn-bg: var(--violet); --btn-fg: var(--white); --btn-border: var(--violet); }
+.hours-cta:hover { --btn-bg: var(--violet-strong); --btn-border: var(--violet-strong); }
+@media (prefers-reduced-motion: no-preference) {
+  .js .hours-pack[data-reveal] .hours-meter span::after { transform: scaleX(0); transition: transform .5s var(--ease); }
+  .js .hours-pack[data-reveal].is-in .hours-meter span::after { transform: scaleX(1); }
+  .js .hours-pack.is-in .hours-meter span:nth-child(1)::after { transition-delay: .35s; }
+  .js .hours-pack.is-in .hours-meter span:nth-child(2)::after { transition-delay: .5s; }
+  .js .hours-pack.is-in .hours-meter span:nth-child(3)::after { transition-delay: .65s; }
+  .js .hours-pack.is-in .hours-meter span:nth-child(4)::after { transition-delay: .8s; }
+  .js .hours-pack.is-in .hours-meter span:nth-child(5)::after { transition-delay: .95s; }
+  .hours-pack:hover { transform: translateY(-4px); }
+  .js .hours-pack[data-reveal].is-in:hover { transform: translateY(-4px); transition-delay: 0s; }
+}
+@media (max-width: 900px) {
+  .hours-pack { grid-template-columns: minmax(0, 1fr); max-width: 560px; margin-inline: auto; }
+  .hours-meter { max-width: 320px; }
+  .hours-price { justify-items: stretch; }
+}
+
 .price-notes { display: flex; flex-wrap: wrap; gap: .5rem 1.6rem; margin-top: 1.6rem; color: var(--mist-2); font-size: .9rem; }
 .price-notes li { display: inline-flex; align-items: center; gap: .55rem; }
 .price-notes li::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--violet-light); }
