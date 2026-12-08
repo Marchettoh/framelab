@@ -465,9 +465,19 @@
     }, 7000);
   }
 
+  // Quando il footer è visibile il fumetto di invito si toglie di mezzo
+  function watchFooter() {
+    var footer = document.querySelector('.site-footer');
+    if (!footer || !('IntersectionObserver' in window)) return;
+    new IntersectionObserver(function (entries) {
+      els.root.classList.toggle('is-at-footer', entries[0].isIntersecting);
+    }).observe(footer);
+  }
+
   ready(function () {
     load();
     build();
+    watchFooter();
     renderAll();
     scheduleTeaser();
   });
