@@ -1363,6 +1363,29 @@ h1, h2, h3 { font-weight: 800; letter-spacing: -0.03em; }
 .pc-icon { position: absolute; right: 5%; bottom: 1rem; width: 58px; height: 58px; border-radius: 15px; box-shadow: 0 14px 30px -8px rgba(0, 0, 0, .7); }
 .pc-icon--edge { outline: 1px solid rgba(255, 255, 255, .22); outline-offset: -1px; }
 .pc-icon--flat { border-radius: 14px; background: var(--white); padding: 6px; }
+.pc-visual--mise { background: radial-gradient(120% 100% at 50% 0%, rgba(124, 58, 237, .45), rgba(14, 20, 40, 0) 60%), #0E1428; }
+.mini-browser--mise { --travel: -74%; }
+
+/* Stato del prodotto: in arrivo / non disponibile */
+.status-pill {
+  display: inline-flex; align-items: center; gap: .45rem;
+  padding: .3rem .75rem;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: .68rem; font-weight: 600;
+  letter-spacing: .12em; text-transform: uppercase;
+  color: var(--white);
+  background: rgba(124, 58, 237, .85);
+  border: 1px solid rgba(167, 139, 250, .6);
+  box-shadow: 0 10px 24px -10px rgba(124, 58, 237, .9);
+}
+.status-pill::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--violet-light); }
+.status-pill--off { background: rgba(20, 27, 51, .92); border-color: #46518A; box-shadow: none; color: var(--mist-2); }
+.status-pill--off::before { background: #8A93B8; }
+.pc-visual .status-pill { position: absolute; left: 1rem; top: 1rem; z-index: 3; }
+.product-hero .status-pill { margin-bottom: 1.1rem; }
+.product-card--off .pc-visual > :not(.status-pill) { opacity: .45; filter: grayscale(.6); }
+.status-note { margin: .8rem 0 0; color: var(--mist-2); font-size: .9rem; }
 
 .mini-phone {
   position: absolute;
@@ -1479,6 +1502,9 @@ h1, h2, h3 { font-weight: 800; letter-spacing: -0.03em; }
   .mini-browser--agendly .mini-page { animation-duration: 18s; animation-delay: 5.5s; }
   .mini-browser--foodcost .mini-page { animation-duration: 16s; animation-delay: 3s; }
   .mini-browser--segreti .mini-page { animation-duration: 17s; animation-delay: 4.5s; }
+  .mini-browser--mise .mini-page { animation-duration: 19s; animation-delay: 2s; }
+  .status-pill::before { animation: dot-pulse 2.4s ease-in-out infinite; }
+  .status-pill--off::before { animation: none; }
   .mini-browser--kairo .mini-page { animation-duration: 22s; animation-delay: 1.5s; }
   .mini-browser--gastro .mini-page { animation-duration: 24s; animation-delay: 3.5s; }
   .mini-browser--gastro { transition: transform .8s var(--ease); }

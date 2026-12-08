@@ -42,3 +42,10 @@ resi non fissi e pulsanti flottanti nascosti solo per la cattura. JPEG qualità 
 `lagastronomia-mobile.jpg` (585×1170): viewport 390×780 a densità 1,5, JPEG qualità 80.
 `lagastronomia-icon.png`: icona del sito (apple-touch-icon 180×180).
 Catturate con il Playwright del PC: dal container il dominio non è raggiungibile.
+
+## Mise (prodotto in arrivo)
+`mise-desk-1280.jpg` (1280×8050): sito vetrina di Mise (cartella sito-vetrina del repo Marchettoh/Mise, stesso codice
+pubblicato su mise-framelab.web.app) catturato l'8/12/2026 in container con viewport 1280 px, movimento ridotto,
+banner cookie chiuso e pulsante WhatsApp nascosto, dalla home fino ai prezzi. `mise-desk-640.jpg` ridotta a metà.
+`mise-mobile.jpg` 585×1170 (390×780 a densità 1,5). `mise-icon.png` (180×180) da public/icon-512.png di Mise.
+La barra dell'indirizzo mostra "Mise · anteprima" finché mise.framelabweb.it non è online.
