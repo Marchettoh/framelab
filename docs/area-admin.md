@@ -20,7 +20,8 @@ Si apre da **www.framelabweb.it/admin/** oppure cliccando il badge **"Verona"** 
 4. **Firestore Database** → Crea database (modalità produzione, regione `eur3` o `europe-west`).
    - Scheda **Regole**: incolla il contenuto di `admin/firestore.rules` e pubblica.
    - Scheda **Dati**: crea la collezione `admins` con un documento il cui **ID è l'UID** del tuo utente (lo trovi in Authentication → Utenti). Un campo qualsiasi, es. `email: info@framelabweb.it`.
-5. Consigliato: Google Cloud Console → API e servizi → Credenziali → chiave API del browser → restrizione **Referrer HTTP** a `https://www.framelabweb.it/*` e `http://localhost:*/*`.
+5. Consigliato: Google Cloud Console → API e servizi → Credenziali → chiave API del browser → restrizione **Referrer HTTP** a `https://www.framelabweb.it/*`, `https://framelabweb.it/*` e `http://localhost:*/*`.
+   Funziona perché `admin/index.html` usa `<meta name="referrer" content="strict-origin">`: alle API di Google arriva solo l'indirizzo del sito, mai il percorso. Con `no-referrer` la chiave ristretta bloccherebbe il login.
 
 Fatto questo, il login in `/admin/` funziona e i dati si salvano su Firestore.
 
