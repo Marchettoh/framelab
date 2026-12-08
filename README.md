@@ -45,7 +45,19 @@ Poi apri http://localhost:5500. Aprire i file direttamente con `file://` funzion
 - **CSP restrittiva** (meta in ogni pagina): niente script o stili inline, niente attributi `style=""`. Le variabili CSS dinamiche si impostano da JS con `style.setProperty`.
 - **Senza JavaScript il sito resta completo**: `main.js` aggiunge la classe `js` a `<html>` e solo allora si attivano animazioni, carosello con frecce e menu mobile.
 - **Movimento ridotto**: tutte le animazioni rispettano `prefers-reduced-motion`.
-- Header e footer sono ripetuti in ogni pagina: se cambi una voce di menu, aggiornala ovunque.
+- Header e footer sono ripetuti in ogni pagina: se cambi una voce di menu, aggiornala ovunque (vedi sotto).
+
+## Header e footer
+
+Header, menu mobile e footer sono copiati a mano in ogni pagina (niente build, e senza JavaScript il sito deve restare completo, quindi non si possono caricare via JS). Per non dimenticare una pagina c'è un controllo automatico:
+
+```powershell
+py .github\scripts\check_layout.py
+```
+
+(su Mac/Linux `python3 .github/scripts/check_layout.py`). Confronta i blocchi di tutte le pagine con la versione usata dalla maggioranza e mostra le righe diverse. Lo stesso controllo parte da solo su GitHub (Actions, "Controllo header e footer") a ogni pull request e a ogni push su `main` che tocca un file HTML.
+
+Non vengono segnalati: percorsi scritti in modo diverso ma equivalenti (`#servizi` in home, `../#servizi` nelle sottocartelle, `/#servizi` nella 404), la voce attiva della pagina (`aria-current`), il messaggio precompilato di WhatsApp, l'etichetta del logo. Le landing (`inizia/`, `fondatori/`) hanno un header ridotto e vengono confrontate tra loro; il footer è lo stesso ovunque. Un'eccezione voluta si aggiunge in `EXCEPTIONS` dentro lo script, con il motivo.
 
 ## Pubblicazione
 

@@ -1,0 +1,21 @@
+name: Controllo header e footer
+
+on:
+  push:
+    branches: [main]
+    paths: ["**.html", ".github/scripts/check_layout.py", ".github/workflows/controllo-layout.yml"]
+  pull_request:
+    paths: ["**.html", ".github/scripts/check_layout.py", ".github/workflows/controllo-layout.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  layout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Header, menu mobile e footer uguali in tutte le pagine
+        run: python3 -I .github/scripts/check_layout.py .
