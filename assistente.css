@@ -3,6 +3,11 @@
 
 /* Con la chat attiva il pulsante WhatsApp flottante lascia il posto: WhatsApp resta dentro la chat. */
 body.has-assistant .wa-fab { display: none; }
+/* Spazio in fondo al footer: Privacy e Cookie non finiscono sotto Diego né sotto il "torna su" */
+body.has-assistant .site-footer { padding-bottom: calc(1.6rem + 140px); }
+body.has-assistant .to-top { bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 78px); }
+/* Vicino al footer il fumetto di invito non compare */
+.fla.is-at-footer .fla-teaser { opacity: 0; pointer-events: none; transform: translateY(8px); }
 
 .fla {
   --fla-bottom: max(1rem, env(safe-area-inset-bottom));
