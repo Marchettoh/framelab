@@ -1717,6 +1717,29 @@ body.menu-open .wa-fab, body.menu-open .to-top { opacity: 0; pointer-events: non
 }
 .policy--card .policy-content > h2:first-child { margin-top: 0; }
 
+/* Condizioni SaaS: indice, articoli, tabelle, schede prodotto */
+.policy-content--terms > p:first-child .todo { display: block; padding: .7em .9em; border-radius: 10px; margin-bottom: 1rem; }
+.policy-content--terms [id] { scroll-margin-top: calc(var(--header-h) + 1rem); }
+.policy-content--terms > section > h2 { font-size: clamp(1.45rem, 3vw, 1.8rem); margin-top: 3rem; padding-top: 1.6rem; border-top: 1px solid var(--line-light); }
+.policy-content h3 { font-size: 1.08rem; margin: 1.8rem 0 .5rem; color: var(--ink); }
+.policy-content h4 { font-size: .98rem; margin: 1.4rem 0 .4rem; color: var(--ink); }
+.policy-content ol { padding-left: 1.3rem; margin: .6rem 0; display: grid; gap: .35rem; }
+.policy-toc { margin: 1.8rem 0 0; padding: 1.2rem 1.4rem; border-radius: 16px; background: var(--paper); border-left: 4px solid var(--violet); }
+.policy-toc h2 { font-size: 1rem; margin: 0 0 .4rem; text-transform: uppercase; letter-spacing: .08em; color: var(--violet-strong); }
+.policy-toc ul { list-style: disc; margin-top: .4rem; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.table-wrap { overflow-x: auto; margin: .8rem 0 1rem; border: 1px solid var(--line-light); border-radius: var(--radius); }
+.table-wrap:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
+.policy-content table { width: 100%; min-width: 520px; border-collapse: collapse; font-size: .9rem; }
+.policy-content th, .policy-content td { text-align: left; vertical-align: top; padding: .6rem .75rem; border-bottom: 1px solid var(--line-light); color: var(--ink-2); }
+.policy-content th { background: var(--paper); color: var(--ink); font-weight: 600; }
+.policy-content tr:last-child td { border-bottom: 0; }
+.scheda { margin: 2rem 0 0; padding: clamp(1.1rem, 3vw, 1.6rem); border: 1px solid var(--line-light); border-radius: 18px; background: linear-gradient(180deg, rgba(124, 58, 237, .05), transparent 140px); }
+.scheda > h3 { margin-top: 0; font-size: 1.35rem; color: var(--violet-strong); }
+.scheda-back { margin: 1rem 0 0; font-size: .88rem; }
+.cta-legal { margin-top: .9rem; font-size: .9rem; }
+.cta-legal a { color: var(--violet-light); text-decoration: underline; text-underline-offset: 3px; }
+.cta-legal a:hover { color: #fff; }
+
 /* =========================================================
    RESPONSIVE v3
    ========================================================= */
