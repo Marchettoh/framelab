@@ -45,7 +45,7 @@ export function contractDefaults(q, client = {}) {
     maintPlan: 'base',
     credit: true,
     sourcePct: 30,
-    sourceFreeMaint: true,
+    sourceMaintPct: 15,
     place: 'Verona',
   };
 }
@@ -71,7 +71,7 @@ export const contractFields = () => [
   { k: 'maint', label: 'Includi la manutenzione dopo la consegna', type: 'checkbox', full: true },
   { k: 'maintPlan', label: 'Piano di manutenzione', type: 'select', required: true, options: [['base', `Base · ${PLANS.base.fee} €/mese`], ['plus', `Plus · ${PLANS.plus.fee} €/mese`]] },
   { k: 'sourcePct', label: 'Cessione di codice sorgente e file di lavoro (% del prezzo del progetto)', type: 'number', min: 0, max: 200, required: true },
-  { k: 'sourceFreeMaint', label: 'Cessione dei sorgenti gratuita se è attiva la manutenzione', type: 'checkbox', full: true },
+  { k: 'sourceMaintPct', label: 'Cessione con almeno 12 mesi di manutenzione pagata (% del prezzo del progetto)', type: 'number', min: 0, max: 200, required: true },
   { k: 'credit', label: 'Scritta "Realizzato da Frame Lab" e uso nel portfolio', type: 'checkbox', full: true },
   { k: 'place', label: 'Luogo di firma', required: true },
 ];
@@ -154,7 +154,7 @@ export function contractDoc(q, client, s = settings()) {
     'Frame Lab consegna il lavoro finito e pronto all\'uso: il sito pubblicato e funzionante e, se previsti, il logo in PNG, SVG e PDF in versione chiara e scura e le grafiche esportate nei formati concordati.',
     'Al pagamento integrale il Cliente può usare liberamente il lavoro finito per la propria attività, senza limiti di tempo, e diventa titolare dei diritti di utilizzazione economica del logo, delle grafiche e dei testi realizzati apposta per lui. Fino ad allora ha solo un diritto d\'uso provvisorio, che cessa in caso di mancato pagamento.',
     'Il codice sorgente e i file di lavoro (progetti grafici modificabili, componenti, modelli, librerie, strumenti e know-how) restano di proprietà di Frame Lab, che può riutilizzarli anche per altri lavori, senza mai riutilizzare marchi, contenuti o dati del Cliente. Sulle parti di codice inserite nel sito il Cliente riceve una licenza d\'uso gratuita, perpetua e non esclusiva, limitata all\'uso del sito. I componenti open source o di terzi restano soggetti alle loro licenze.',
-    `Su richiesta scritta del Cliente, Frame Lab cede il codice sorgente e i file di lavoro del progetto con un corrispettivo a parte pari al <b>${n(P.sourcePct)}%</b> del prezzo del progetto${P.sourceFreeMaint ? ', oppure gratis se al momento della richiesta è attivo un contratto di manutenzione con Frame Lab' : ''}. La cessione avviene dopo il pagamento integrale.`,
+    `Su richiesta scritta del Cliente, Frame Lab cede il codice sorgente e i file di lavoro del progetto con un corrispettivo a parte pari al <b>${n(P.sourcePct)}%</b> del prezzo del progetto${Number(P.sourceMaintPct) < Number(P.sourcePct) ? `, ridotto al <b>${n(P.sourceMaintPct)}%</b> se il Cliente ha pagato a Frame Lab almeno 12 mesi di manutenzione` : ''}. La cessione avviene dopo il pagamento integrale.`,
     'Il dominio è intestato al Cliente. Al pagamento integrale Frame Lab consegna le credenziali dei servizi intestati al Cliente. Se il Cliente cambia fornitore, riceve comunque una copia dei propri contenuti (testi, immagini, dati) e del sito così come è pubblicato.',
     P.credit ? 'Salvo opposizione scritta del Cliente, Frame Lab può inserire nel piè di pagina la scritta "Realizzato da Frame Lab" con link al proprio sito e mostrare il lavoro, il nome e il logo del Cliente nel proprio portfolio, senza rivelare informazioni riservate.' : '');
 
