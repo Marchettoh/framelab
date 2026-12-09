@@ -512,7 +512,7 @@ function quoteEditor(view, { id }) {
       draft = {
         number: M.nextNumber('quotes', 'PREV'), clientId: params.get('cliente') || '', title: '', kind: 'Sito web',
         date: today(), validUntil: addDays(today(), s.quoteValidityDays), status: 'bozza',
-        items: [], discount: 0, regime: s.taxRegime, vatRate: s.vatRate, stampCharge: s.stampCharge, paymentTerms: s.paymentTerms, notes: s.quoteNotes,
+        items: [], discount: 0, regime: s.taxRegime, vatRate: s.vatRate, stampCharge: s.stampCharge, paymentTerms: s.paymentTerms, delivery: s.quoteDelivery, notes: s.quoteNotes,
       };
     } else if (params.get('cliente')) draft.clientId = params.get('cliente');
   } else {
@@ -572,6 +572,7 @@ function quoteEditor(view, { id }) {
       <section class="card"><div class="card-head"><h2>Condizioni</h2></div>
         <div class="form-grid">
           ${fieldHtml({ k: 'paymentTerms', label: 'Pagamento', type: 'textarea', full: true, rows: 2 }, q.paymentTerms)}
+          ${fieldHtml({ k: 'delivery', label: 'Cosa consegno (file sorgente)', type: 'textarea', full: true, rows: 2 }, M.quoteDelivery(q))}
           ${fieldHtml({ k: 'notes', label: 'Note per il cliente', type: 'textarea', full: true, rows: 3 }, q.notes)}
         </div>
         ${isNew ? '' : `<div class="card-foot">
@@ -595,7 +596,7 @@ function bindQuote(view, { id }) {
   }
   const form = $('#quoteForm', view);
   const q = draft;
-  const headFields = ['clientId', 'title', 'kind', 'status', 'date', 'validUntil', 'paymentTerms', 'notes'];
+  const headFields = ['clientId', 'title', 'kind', 'status', 'date', 'validUntil', 'paymentTerms', 'delivery', 'notes'];
   const sync = () => {
     for (const k of headFields) if (form.elements[k]) q[k] = form.elements[k].value;
     q.discount = Number($('#discount', view).value) || 0;
@@ -688,6 +689,7 @@ function quotePrint(view, { id }) {
     </div>
     ${t.forf ? `<p class="doc-legal">${esc(t.note)}${t.stampDue ? ' Imposta di bollo da 2 € assolta in modo virtuale sulla fattura.' : ''}</p>` : ''}
     ${q.paymentTerms ? `<section class="doc-sec"><h2>Pagamento</h2><p>${esc(q.paymentTerms)}</p>${s.iban ? `<p>IBAN ${esc(s.iban)}</p>` : ''}</section>` : ''}
+    ${M.quoteDelivery(q) ? `<section class="doc-sec"><h2>Cosa consegno</h2><p>${esc(M.quoteDelivery(q)).replace(/\n/g, '<br>')}</p></section>` : ''}
     ${q.notes ? `<section class="doc-sec"><h2>Note</h2><p>${esc(q.notes).replace(/\n/g, '<br>')}</p></section>` : ''}
     <footer class="doc-sign"><div><p class="doc-kicker">Per Frame Lab</p><span class="sign-line"></span></div><div><p class="doc-kicker">Per accettazione</p><span class="sign-line"></span></div></footer>
     <p class="doc-foot">${esc(s.company)} · ${esc(s.website)} · Ideas into reality.</p>
@@ -1238,6 +1240,7 @@ const settingsFields = [
   { k: 'invoiceDueDays', label: 'Scadenza fatture (giorni)', type: 'number', min: 0 },
   { k: 'paymentTerms', label: 'Condizioni di pagamento predefinite', type: 'textarea', full: true, rows: 2 },
   { k: 'quoteNotes', label: 'Note predefinite dei preventivi', type: 'textarea', full: true, rows: 2 },
+  { k: 'quoteDelivery', label: 'Cosa consegno (file sorgente), testo predefinito dei preventivi', type: 'textarea', full: true, rows: 3 },
 ];
 function settingsPage() {
   const s = M.settings();
