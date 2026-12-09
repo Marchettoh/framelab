@@ -10,6 +10,7 @@ import * as AG from './agendly.js';
 import * as F from './finance.js';
 import * as BR from './brief.js';
 import * as CT from './contract.js';
+import * as NB from './notes.js';
 
 /* =========================================================
    Shared bits
@@ -360,6 +361,7 @@ function clientDetail(view, { id }) {
         <div class="kpi ${open ? 'kpi--warn' : ''}"><span class="kpi-label">Da incassare</span><strong class="kpi-value">${eur0(open)}</strong><span class="kpi-sub">${M.isForfettario() ? 'totale da ricevere' : 'IVA inclusa'}</span></div>
         <div class="kpi kpi--accent"><span class="kpi-label">Canone</span><strong class="kpi-value">${eur0(maint.filter((m) => m.status === 'attivo').reduce((a, m) => a + M.maintenanceFee(m), 0))}</strong><span class="kpi-sub">al mese</span></div>
       </section>
+      ${NB.notebookCard(c)}
       <div class="detail-grid">
         <section class="card"><div class="card-head"><h2>Dati</h2></div>
           <dl class="dl">${info.map(([k, v]) => `<div><dt>${k}</dt><dd>${raw.has(k) ? v : esc(v)}</dd></div>`).join('') || '<p class="muted">Nessun dato.</p>'}</dl>
@@ -385,6 +387,8 @@ function clientDetail(view, { id }) {
 }
 function bindClient(view, { id }) {
   applyVars(view);
+  const cur = () => db.get('clients', id);
+  NB.bindNotebook(view, cur, async (patch, msg, quiet) => { await db.save('clients', { ...cur(), ...patch }); if (msg) toast(msg); if (!quiet) render(); }, (pre) => newAppointment(pre));
   actions(view, {
     edit: () => editClient(id),
     delete: () => {
@@ -1049,7 +1053,7 @@ function deadlines() {
       <span class="ag-date"><b>${e.date.slice(8, 10)}</b>${esc(new Date(e.date).toLocaleDateString('it-IT', { weekday: 'short' }))}</span>
       <span class="ag-body">${extLink(e)}<small>${e.src === 'agendly' ? `${agTag} ` : `${esc(e.kind)} · `}${e.time ? `${esc(e.time)} · ` : ''}${e.clientId ? `${esc(M.clientName(e.clientId))} · ` : ''}${relDays(e.date)}${e.amount ? ` · ${eur(e.amount)}` : ''}</small></span>
       ${e.src === 'deadline' ? `<span class="ag-acts"><button class="btn-text" data-act="done" data-id="${e.id}">${e.done ? 'Riapri' : 'Fatto'}</button><button class="btn-text" data-act="edit" data-id="${e.id}">Modifica</button>${toAg(e)}</span>`
-        : e.src === 'agendly' ? '' : `<span class="ag-acts"><span class="ag-src">${esc({ invoice: 'da fattura', project: 'da lavoro', tranche: 'da lavoro', maintenance: 'da contratto', domain: 'da contratto', quote: 'da preventivo', f24: 'da imposte' }[e.src] || '')}</span>${toAg(e)}</span>`}
+        : e.src === 'agendly' ? '' : `<span class="ag-acts"><span class="ag-src">${esc({ invoice: 'da fattura', project: 'da lavoro', tranche: 'da lavoro', maintenance: 'da contratto', domain: 'da contratto', quote: 'da preventivo', f24: 'da imposte', meeting: 'da cliente' }[e.src] || '')}</span>${toAg(e)}</span>`}
     </li>`;
   const toAg = (e) => (e.date >= today() && !e.done ? `<button class="btn-text" data-act="toAg" data-date="${esc(e.date)}" data-title="${esc(e.title)}" data-client="${esc(e.clientId || '')}">→ Agendly</button>` : '');
   return head({ kicker: ['08', 'Agenda'], title: 'Scadenze', lead: `Consegne, rate, fatture, rinnovi e domini raccolti in automatico, le scadenze che aggiungi tu${AG.agendlySession() ? ' e i tuoi impegni di Agendly' : ''}.`, actions: '<button class="btn btn-secondary" data-act="appt">Impegno in Agendly</button><button class="btn" data-act="new">Nuova scadenza</button>' })
@@ -1361,6 +1365,7 @@ export const routes = [
   { path: '/', nav: 'home', title: 'Panoramica', render: resetDraft(dashboard), bind: bindDashboard },
   { path: '/clienti', nav: 'clienti', title: 'Clienti', render: resetDraft(clientsList), bind: bindClients },
   { path: '/clienti/:id', nav: 'clienti', title: 'Cliente', render: resetDraft(clientDetail), bind: bindClient },
+  { path: '/clienti/:id/riunione', nav: 'clienti', title: 'Scheda riunione', render: (v, { id }) => { const c = db.get('clients', id); return c ? NB.meetingSheet(c, M.settings()) : notFound(); }, bind: bindPrint },
   { path: '/potenziali', nav: 'potenziali', title: 'Potenziali clienti', render: resetDraft(prospectsList), bind: bindProspects },
   { path: '/potenziali/:id', nav: 'potenziali', title: 'Potenziali clienti', render: resetDraft(prospectsList), bind: bindProspects },
   { path: '/preventivi', nav: 'preventivi', title: 'Preventivi', render: (v, p) => { draft = null; return quotesList(v, p); }, bind: bindQuotes },

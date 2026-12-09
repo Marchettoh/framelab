@@ -212,6 +212,11 @@ export function agenda({ from = addDays(today(), -60), to = addDays(today(), 120
   for (let y = Number(from.slice(0, 4)); y <= Number(to.slice(0, 4)); y++) {
     for (const x of F.schedule(y)) push({ date: x.date, title: `F24: ${x.what}`, kind: 'Fiscale', href: '#/conti', amount: x.amount, done: x.done, src: 'f24' });
   }
+  // Next meeting saved in the client's notebook (Appunti e riunioni).
+  for (const c of db.all('clients')) {
+    const m = c.notebook && c.notebook.meeting;
+    if (m && m.date) push({ date: m.date, time: m.time || '', title: `Riunione con ${c.name}`, kind: 'Appuntamento', clientId: c.id, href: `#/clienti/${c.id}/riunione`, src: 'meeting' });
+  }
   for (const q of db.all('quotes')) {
     if (q.status === 'inviato') push({ date: q.validUntil, title: `Validità preventivo ${q.number}`, kind: 'Preventivo', clientId: q.clientId, href: `#/preventivi/${q.id}`, src: 'quote' });
   }
