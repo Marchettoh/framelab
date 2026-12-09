@@ -76,3 +76,13 @@ In **Impostazioni → Collega Agendly** si entra con l'account di Agendly (proge
 - Sezione `#/potenziali` (menu 02): elenco delle attività da contattare con nome, posizione su Google Maps (link incollato da Maps oppure indirizzo scritto a mano, il pulsante "Maps" lo cerca), ramo (con suggerimenti), prodotto da proporre, stato (Da contattare, Contattato, Interessato, Diventato cliente, Non interessato), telefono e note facoltativi.
 - "Diventa cliente" apre la scheda nuovo cliente già compilata (nome, telefono, indirizzo, note con ramo e prodotto) e collega il potenziale al cliente creato.
 - **Regole Firestore**: la collezione `prospects` è nuova, quindi va ripubblicato `admin/firestore.rules` (Firebase console > Firestore > Regole). Finché non lo fai il resto del gestionale funziona e la sezione mostra un avviso.
+
+## Appunti e riunioni (scheda cliente)
+
+- Nella scheda di ogni cliente, sotto i numeri, c'è **Appunti e riunioni**: serve ad arrivare alle riunioni preparato.
+- **Prossima riunione**: giorno, ora, luogo e obiettivo. Compare anche in Scadenze e Panoramica ("Riunione con ..."); "→ Agendly" la mette in agenda con la notifica.
+- **Domande da fare**: una alla volta (con argomento facoltativo) oppure "Incolla un elenco", una domanda per riga; una riga che finisce con i due punti (es. "Consegne:") diventa l'argomento delle domande sotto. Sotto ogni domanda si scrive la risposta; la spunta la sposta in "Risposte avute".
+- **Diario**: appunti veloci con tipo (appunto, riunione, telefonata, idea, da fare), modificabili.
+- **Prepara la riunione** (`#/clienti/{id}/riunione`): scheda da stampare o salvare in PDF con obiettivo, contatti, domande aperte per argomento con le righe per scrivere, cose già sapute, ultimi appunti e righe libere.
+- **Riunione fatta**: salva nel diario com'è andata, insieme alle risposte avute, e libera la data per la prossima riunione. Le domande senza risposta restano.
+- I dati stanno nel campo `notebook` del documento del cliente: nessuna nuova collezione, le regole Firestore non cambiano. Sono compresi in "Scarica i dati".
