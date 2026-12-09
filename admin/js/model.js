@@ -85,6 +85,11 @@ function stampFor(f, taxable) {
 export const isForfettario = () => settings().taxRegime !== 'ordinario';
 export const netLabel = (base) => (isForfettario() ? base : `${base} (IVA esclusa)`);
 
+// What the client receives: the finished work, not source code and working files.
+export const QUOTE_DELIVERY = 'Consegno il lavoro finito e pronto all\'uso. Codice sorgente e file di lavoro restano di proprietà di Frame Lab di Dalla Via Marco e possono essere ceduti su richiesta con un costo a parte.';
+// Quotes saved before the delivery clause existed get the default one.
+export const quoteDelivery = (q) => (q.delivery === undefined ? settings().quoteDelivery : q.delivery);
+
 export function settings() {
   const s = db.get('settings', 'main') || {};
   const out = {
@@ -97,6 +102,7 @@ export function settings() {
     quoteValidityDays: 30, invoiceDueDays: 30,
     paymentTerms: '20% all\'accettazione del preventivo, 80% a lavoro finito.',
     quoteNotes: 'La manutenzione ha una durata minima di 12 mesi.',
+    quoteDelivery: QUOTE_DELIVERY,
     pricelist: DEFAULT_PRICELIST,
     ...s,
   };
