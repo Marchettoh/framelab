@@ -782,7 +782,7 @@ a.kpi:hover { transform: translateY(-3px); border-color: rgba(124, 58, 237, .4);
 .qa .bar--big { margin-bottom: 1rem; }
 .qa-tools { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .8rem 1rem; margin-bottom: 1rem; }
 .qa-tool-btns { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; }
-.qa-head, .qa-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) 172px; gap: .4rem 1.2rem; }
+.qa-head, .qa-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) 14rem; gap: .4rem 1.2rem; }
 .qa-head { padding: 0 .6rem .4rem; border-bottom: 1px solid var(--line-light); color: var(--ink-3); font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
 .qa-group h3 { margin: 1.1rem 0 .3rem; padding: 0 .6rem; font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; color: var(--violet-strong); }
 .qa-group h3 small { color: var(--ink-3); font-weight: 600; letter-spacing: 0; margin-left: .3rem; }
@@ -797,7 +797,7 @@ a.kpi:hover { transform: translateY(-3px); border-color: rgba(124, 58, 237, .4);
 .qa-a textarea { display: block; width: 100%; min-height: 38px; padding: .45rem .7rem; border: 1px solid var(--line-light); border-radius: 10px; background: var(--white); font: inherit; font-size: .9rem; color: var(--ink); resize: none; overflow: hidden; line-height: 1.45; }
 .qa-a textarea:focus { outline: none; border-color: var(--violet); box-shadow: 0 0 0 3px rgba(124, 58, 237, .14); }
 .qa-row.is-done .qa-a textarea { background: #F0FDF6; border-color: #BBF7D0; }
-.qa-acts { display: flex; align-items: center; justify-content: flex-end; gap: .35rem; padding-top: .25rem; }
+.qa-acts { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .35rem; min-width: 0; padding-top: .25rem; }
 .qa-st { font-size: .72rem; white-space: nowrap; }
 .qa-acts .btn-text { font-size: .8rem; opacity: 0; transition: opacity .2s; }
 .qa-row:hover .qa-acts .btn-text, .qa-acts .btn-text:focus-visible { opacity: 1; }
