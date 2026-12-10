@@ -77,12 +77,14 @@ In **Impostazioni → Collega Agendly** si entra con l'account di Agendly (proge
 - "Diventa cliente" apre la scheda nuovo cliente già compilata (nome, telefono, indirizzo, note con ramo e prodotto) e collega il potenziale al cliente creato.
 - **Regole Firestore**: la collezione `prospects` è nuova, quindi va ripubblicato `admin/firestore.rules` (Firebase console > Firestore > Regole). Finché non lo fai il resto del gestionale funziona e la sezione mostra un avviso.
 
-## Appunti e riunioni (scheda cliente)
+## Domande e risposte, appunti e riunioni (scheda cliente)
 
-- Nella scheda di ogni cliente, sotto i numeri, c'è **Appunti e riunioni**: serve ad arrivare alle riunioni preparato.
-- **Prossima riunione**: giorno, ora, luogo e obiettivo. Compare anche in Scadenze e Panoramica ("Riunione con ..."); "→ Agendly" la mette in agenda con la notifica.
-- **Domande da fare**: una alla volta (con argomento facoltativo) oppure "Incolla un elenco", una domanda per riga; una riga che finisce con i due punti (es. "Consegne:") diventa l'argomento delle domande sotto. Sotto ogni domanda si scrive la risposta; la spunta la sposta in "Risposte avute".
-- **Diario**: appunti veloci con tipo (appunto, riunione, telefonata, idea, da fare), modificabili.
-- **Prepara la riunione** (`#/clienti/{id}/riunione`): scheda da stampare o salvare in PDF con obiettivo, contatti, domande aperte per argomento con le righe per scrivere, cose già sapute, ultimi appunti e righe libere.
-- **Riunione fatta**: salva nel diario com'è andata, insieme alle risposte avute, e libera la data per la prossima riunione. Le domande senza risposta restano.
-- I dati stanno nel campo `notebook` del documento del cliente: nessuna nuova collezione, le regole Firestore non cambiano. Sono compresi in "Scarica i dati".
+- Nella scheda di ogni cliente, sotto i numeri, ci sono due riquadri per arrivare alle riunioni preparato.
+- **Domande e risposte**: ogni riga ha la domanda a sinistra e la risposta a fianco, da scrivere direttamente (si salva quando esci dal campo). Le domande sono raggruppate per argomento, con il conteggio delle risposte e la barra di avanzamento. La stellina segna le domande importanti. Filtri: Tutte, Da chiedere, Con risposta, Importanti.
+- Si aggiungono una alla volta (con argomento), con **Incolla un elenco** (una per riga; una riga che finisce con i due punti, es. "Consegne:", diventa l'argomento) oppure con **Usa un modello**. Le domande già presenti non vengono duplicate.
+- **Modelli di domande** (Impostazioni): elenchi riutilizzabili per tutti i clienti. Di partenza: Primo incontro sito web, Gestionale o web app su misura, Landing e annunci, Prima della consegna. Si creano, modificano ed eliminano lì; "Salva come modello" nella scheda cliente trasforma le domande di un cliente in un modello. Sono salvati nelle impostazioni (campo `qTemplates`).
+- **Copia domande e risposte** (riepilogo) e **Copia le domande aperte** (messaggio pronto per il cliente, anche su WhatsApp o email).
+- **Appunti e riunioni**: prossima riunione (giorno, ora, luogo, obiettivo; compare in Scadenze e Panoramica, "→ Agendly" la mette in agenda) e diario degli appunti (appunto, riunione, telefonata, idea, da fare).
+- **Prepara la riunione** (`#/clienti/{id}/riunione`): scheda da stampare o salvare in PDF con obiettivo, contatti, domande aperte con le righe per scrivere, cose già sapute, ultimi appunti.
+- **Riunione fatta**: salva nel diario com'è andata con le risposte avute e libera la data. Le domande senza risposta restano.
+- I dati del cliente stanno nel campo `notebook` del suo documento e i modelli nelle impostazioni: nessuna nuova collezione, le regole Firestore non cambiano. Tutto è compreso in "Scarica i dati".

@@ -361,6 +361,7 @@ function clientDetail(view, { id }) {
         <div class="kpi ${open ? 'kpi--warn' : ''}"><span class="kpi-label">Da incassare</span><strong class="kpi-value">${eur0(open)}</strong><span class="kpi-sub">${M.isForfettario() ? 'totale da ricevere' : 'IVA inclusa'}</span></div>
         <div class="kpi kpi--accent"><span class="kpi-label">Canone</span><strong class="kpi-value">${eur0(maint.filter((m) => m.status === 'attivo').reduce((a, m) => a + M.maintenanceFee(m), 0))}</strong><span class="kpi-sub">al mese</span></div>
       </section>
+      ${NB.qaCard(c, M.settings())}
       ${NB.notebookCard(c)}
       <div class="detail-grid">
         <section class="card"><div class="card-head"><h2>Dati</h2></div>
@@ -388,7 +389,14 @@ function clientDetail(view, { id }) {
 function bindClient(view, { id }) {
   applyVars(view);
   const cur = () => db.get('clients', id);
-  NB.bindNotebook(view, cur, async (patch, msg, quiet) => { await db.save('clients', { ...cur(), ...patch }); if (msg) toast(msg); if (!quiet) render(); }, (pre) => newAppointment(pre));
+  NB.bindNotebook(view, {
+    getC: cur,
+    upd: async (patch, msg, quiet) => { await db.save('clients', { ...cur(), ...patch }); if (msg) toast(msg); if (!quiet) render(); },
+    appt: (pre) => newAppointment(pre),
+    getS: M.settings,
+    saveS: (patch) => db.save('settings', { ...M.settings(), ...patch }),
+    rerender: render,
+  });
   actions(view, {
     edit: () => editClient(id),
     delete: () => {
@@ -1262,6 +1270,7 @@ function settingsPage() {
         </div>
         <div class="card-foot"><button class="btn-text" data-act="plAdd">+ Voce</button><button class="btn btn-sm" data-act="plSave">Salva il listino</button><button class="btn-text" data-act="plReset">Ripristina listino 2026</button></div>
       </section>
+      ${NB.templatesCard(s)}
       ${agendlyCard()}
       <section class="card"><div class="card-head"><h2>Copia di sicurezza</h2></div>
         <p class="muted">Scarica tutti i dati in un file JSON da conservare, o ripristinali da un file scaricato prima. L'importazione aggiunge e sovrascrive, non cancella niente.</p>
@@ -1294,6 +1303,7 @@ function agendlyCard() {
 }
 
 function bindSettings(view) {
+  NB.bindTemplates(view, M.settings, (patch) => db.save('settings', { ...M.settings(), ...patch }), render);
   const agForm = $('#agForm', view);
   if (agForm) {
     agForm.addEventListener('submit', async (e) => {
