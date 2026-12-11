@@ -21,7 +21,7 @@
     'Come funziona la promo fondatori?',
     'Cosa fa Gestora?'
   ];
-  var GREETING = 'Ciao! Sono Diego, l\'assistente di Marco. Ti dico subito prezzi, cosa è incluso e come funzionano i prodotti di Frame Lab. Quando vuoi, ti passo a Marco su WhatsApp con un messaggio già pronto.';
+  var GREETING = 'Ciao! Sono Diego, l\'assistente virtuale di Marco: sono un\'intelligenza artificiale, non una persona. Ti dico subito prezzi, cosa è incluso e come funzionano i prodotti di Frame Lab. Quando vuoi, ti passo a Marco su WhatsApp con un messaggio già pronto.';
 
   var state = { messages: [], busy: false, open: false };
   var els = {};
@@ -160,7 +160,7 @@
     var fabLabel = el('span', 'fla-fab-label');
     fabLabel.appendChild(el('small', null, 'Assistente di Marco'));
     fabLabel.appendChild(el('b', null, 'Chiedi a Diego'));
-    var fabSr = el('span', 'sr-only', 'Apri la chat con Diego, l\'assistente di Marco');
+    var fabSr = el('span', 'sr-only', 'Apri la chat con Diego, l\'assistente virtuale (intelligenza artificiale) di Marco');
     fab.appendChild(fabRing);
     fab.appendChild(fabCore);
     fab.appendChild(fabLabel);
@@ -170,7 +170,7 @@
     var teaser = el('button', 'fla-teaser');
     teaser.type = 'button';
     teaser.appendChild(el('b', null, 'Hai una domanda su prezzi o prodotti?'));
-    teaser.appendChild(el('span', null, 'Sono Diego: ti rispondo subito, poi se vuoi ti passo a Marco.'));
+    teaser.appendChild(el('span', null, 'Sono Diego, l\'assistente IA di Marco: ti rispondo subito, poi se vuoi ti passo a lui.'));
 
     // Pannello
     var panel = el('section', 'fla-panel');
@@ -197,7 +197,7 @@
     var title = el('h2', 'fla-title', 'Diego');
     title.id = 'fla-title';
     var sub = el('p', 'fla-sub');
-    sub.appendChild(document.createTextNode(DEMO ? 'Anteprima con risposte di esempio' : 'Online, risponde subito'));
+    sub.appendChild(document.createTextNode(DEMO ? 'Anteprima con risposte di esempio' : 'Assistente IA, risponde subito'));
     titles.appendChild(el('p', 'fla-eyebrow', 'Assistente di Marco'));
     titles.appendChild(title);
     titles.appendChild(sub);
@@ -251,7 +251,7 @@
     form.appendChild(sendBtn);
 
     var note = el('p', 'fla-note');
-    note.appendChild(document.createTextNode('Risposte automatiche: prezzi e tempi definitivi li conferma Marco. '));
+    note.appendChild(document.createTextNode('Risposte generate dall\'intelligenza artificiale: prezzi e tempi definitivi li conferma Marco. '));
     var pl = el('a', null, 'Privacy');
     pl.href = privacyHref() + '#assistente';
     note.appendChild(pl);
