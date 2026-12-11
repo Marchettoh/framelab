@@ -122,15 +122,19 @@
         <p>Il modulo di contatto è gestito dal servizio FormSubmit (formsubmit.co), che riceve i dati inseriti e li inoltra al mio indirizzo email. <span class="todo">[Verificare con il fornitore sede, eventuale trasferimento dei dati fuori dall'UE e relative garanzie (art. 44 e ss. GDPR); valutare la nomina a responsabile del trattamento.]</span></p>
 
         <h2 id="assistente">5. Chat con l'assistente automatico</h2>
-        <p>Nelle pagine del sito trovi una chat con Diego, "l'assistente di Marco", che risponde in automatico alle domande su servizi, prezzi e prodotti. Le risposte sono generate da un modello di intelligenza artificiale (Claude, di Anthropic) a partire solo dalle informazioni pubblicate su questo sito: possono contenere imprecisioni e non sono un preventivo. Prezzi e tempi definitivi li confermo io.</p>
+        <p>Nelle pagine del sito trovi una chat con Diego, "l'assistente di Marco", che risponde in automatico alle domande su servizi, prezzi e prodotti. Diego non è una persona: è un assistente virtuale e le risposte sono generate da un modello di intelligenza artificiale (Claude, di Anthropic) a partire solo dalle informazioni pubblicate su questo sito: possono contenere imprecisioni e non sono un preventivo. Prezzi e tempi definitivi li confermo io.</p>
         <ul>
           <li><strong>Cosa viene trattato</strong>: il testo che scrivi nella chat e le risposte, inviati a una funzione su Google Cloud (Firebase, regione europe-west1) che li inoltra ad Anthropic per generare la risposta. Non scrivere nella chat dati sensibili o dati di altre persone.</li>
           <li><strong>Cosa non viene conservato</strong>: non salvo le conversazioni. La conversazione resta solo nel tuo browser (sessionStorage) e si cancella quando chiudi la scheda.</li>
           <li><strong>Limiti contro gli abusi</strong>: per limitare il numero di messaggi conservo per al massimo 48 ore un contatore orario associato a un'impronta non reversibile (hash) del tuo indirizzo IP.</li>
           <li><strong>Passaggio a WhatsApp</strong>: se lo scegli, la chat prepara un messaggio che invii tu da WhatsApp. Da quel momento vale quanto indicato per i contatti via WhatsApp.</li>
+          <li><strong>Fornitori</strong>: Google (Firebase, Google Cloud) e Anthropic trattano questi dati come responsabili del trattamento (art. 28 GDPR), in base ai loro accordi sul trattamento dei dati che accetto con i termini dei servizi. Anthropic non usa i contenuti delle conversazioni per addestrare i suoi modelli.</li>
+          <li><strong>Dati fuori dall'UE</strong>: Anthropic ha sede negli Stati Uniti. Il trasferimento avviene con le Clausole Contrattuali Standard approvate dalla Commissione europea (art. 46 GDPR), incluse nell'accordo sul trattamento dei dati di Anthropic.</li>
+          <li><strong>Per quanto tempo</strong>: Anthropic cancella in automatico domande e risposte entro 30 giorni. Solo se un messaggio viene segnalato dai suoi controlli automatici come violazione delle regole d'uso, può conservarlo fino a 2 anni.</li>
+          <li><strong>Nessuna valutazione su di te</strong>: la chat non prende decisioni che ti riguardano, non riconosce emozioni e non crea profili. Per parlare con una persona puoi scrivermi in qualsiasi momento su WhatsApp, con il pulsante in alto nella chat.</li>
           <li><strong>Base giuridica</strong>: misure precontrattuali su tua richiesta (art. 6.1.b GDPR) e legittimo interesse alla sicurezza del servizio (art. 6.1.f GDPR).</li>
         </ul>
-        <p><span class="todo">[Verificare con un professionista: trasferimento dei dati verso Anthropic (USA) e relative garanzie (art. 44 e ss. GDPR), nomina di Google e Anthropic come responsabili del trattamento, periodo di conservazione dei dati da parte di Anthropic secondo le sue condizioni commerciali.]</span></p>
+        <p><span class="todo">[Da far verificare a un professionista prima della versione definitiva.]</span></p>
 
         <h2>6. Conservazione</h2>
         <p>Le richieste di contatto sono conservate per il tempo necessario a gestirle e comunque non oltre 24 mesi, salvo l'instaurarsi di un rapporto contrattuale.</p>
