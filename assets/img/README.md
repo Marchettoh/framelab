@@ -5,8 +5,6 @@ Sostituire con screenshot ufficiali quando disponibili o quando cambiano i siti.
 `nexogo-desk-1280.jpg` (1280×6085) e `gestora-desk-1280.jpg` (1274×3909): pagina iniziale catturata il 29/11/2026
 per intero con viewport 1280 px larghezza, dall'inizio fino alla sezione prezzi. Versioni `-desk-640.jpg`
 catturate a densità 0,5 per gli schermi piccoli. JPEG qualità 78. Banner cookie chiusi con il rifiuto dei facoltativi.
-Cashflow non è incluso: il dominio cashflow.framelabweb.it non risultava raggiungibile; la vetrina
-mostra l'icona e la scritta "Anteprima dell'interfaccia in arrivo".
 
 Bloom, Agendly e Kairo (catture del 30/11/2026, viewport 1280 px, movimento ridotto, banner cookie chiusi):
 - `bloom-desk-1280.jpg` (1265×6400) da bloom.framelabweb.it, dalla home ai prezzi.
@@ -49,3 +47,11 @@ pubblicato su mise-framelab.web.app) catturato l'8/12/2026 in container con view
 banner cookie chiuso e pulsante WhatsApp nascosto, dalla home fino ai prezzi. `mise-desk-640.jpg` ridotta a metà.
 `mise-mobile.jpg` 585×1170 (390×780 a densità 1,5). `mise-icon.png` (180×180) da public/icon-512.png di Mise.
 La barra dell'indirizzo mostra "Mise · anteprima" finché mise.framelabweb.it non è online.
+
+## Cashflow (beta gratuita)
+`cashflow-desk-1280.jpg` (1265×4832): pagina iniziale di Cashflow catturata il 12/12/2026 con viewport 1280 px, movimento
+ridotto, banner cookie chiuso con "Ho capito", barra di lettura e pulsante WhatsApp nascosti, dalla home fino al calcolatore
+(prima delle domande frequenti). JPEG qualità 78. `cashflow-desk-640.jpg` (632×2416) ridotta a metà.
+`cashflow-mobile.jpg` 585×1170 (390×780 a densità 1,5), JPEG qualità 80. `cashflow-icon.png` invariata.
+Catturate con il Playwright del PC dall'indirizzo Firebase cashflow-9d5c5.web.app (stesso sito di cashflow.framelabweb.it,
+che quel giorno aveva il certificato HTTPS non ancora valido).
