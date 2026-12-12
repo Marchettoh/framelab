@@ -52,6 +52,6 @@ La barra dell'indirizzo mostra "Mise · anteprima" finché mise.framelabweb.it n
 `cashflow-desk-1280.jpg` (1265×4832): pagina iniziale di Cashflow catturata il 12/12/2026 con viewport 1280 px, movimento
 ridotto, banner cookie chiuso con "Ho capito", barra di lettura e pulsante WhatsApp nascosti, dalla home fino al calcolatore
 (prima delle domande frequenti). JPEG qualità 78. `cashflow-desk-640.jpg` (632×2416) ridotta a metà.
-`cashflow-mobile.jpg` 585×1170 (390×780 a densità 1,5), JPEG qualità 80. `cashflow-icon.png` invariata.
+`cashflow-mobile.jpg` 585×1170 (390×780 a densità 1,5), JPEG qualità 80. `cashflow-icon.png` (180×180) dall'icona ufficiale fornita dall'utente il 12/12/2026 (linea lime con pallino su fondo scuro).
 Catturate con il Playwright del PC dall'indirizzo Firebase cashflow-9d5c5.web.app (stesso sito di cashflow.framelabweb.it,
 che quel giorno aveva il certificato HTTPS non ancora valido).
