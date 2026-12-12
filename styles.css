@@ -1326,7 +1326,7 @@ h1, h2, h3 { font-weight: 800; letter-spacing: -0.03em; }
 .pc-visual { position: relative; height: clamp(230px, 25vw, 290px); overflow: hidden; border-bottom: 1px solid var(--line-dark); }
 .pc-visual--nexogo { background: radial-gradient(120% 100% at 50% 0%, rgba(255, 106, 0, .30), rgba(14, 20, 40, 0) 60%), #0E1428; }
 .pc-visual--gestora { background: radial-gradient(120% 100% at 50% 0%, rgba(52, 92, 245, .38), rgba(14, 20, 40, 0) 60%), #0E1428; }
-.pc-visual--cashflow { background: radial-gradient(120% 100% at 50% 0%, rgba(46, 213, 145, .28), rgba(14, 20, 40, 0) 60%), #0E1428; }
+.pc-visual--cashflow { background: radial-gradient(120% 100% at 50% 0%, rgba(163, 230, 53, .30), rgba(14, 20, 40, 0) 60%), #0E1428; }
 .pc-visual--bloom { background: radial-gradient(120% 100% at 50% 0%, rgba(95, 174, 151, .36), rgba(14, 20, 40, 0) 60%), #0E1428; }
 .pc-visual--foodcost { background: radial-gradient(120% 100% at 50% 0%, rgba(226, 103, 44, .36), rgba(14, 20, 40, 0) 60%), #0E1428; }
 .pc-visual--segreti { background: radial-gradient(120% 100% at 50% 0%, rgba(160, 113, 75, .42), rgba(14, 20, 40, 0) 60%), #0E1428; }
@@ -1358,6 +1358,7 @@ h1, h2, h3 { font-weight: 800; letter-spacing: -0.03em; }
 .mini-browser--gestora { --travel: -70%; }
 .mini-browser--bloom { --travel: -76%; }
 .mini-browser--agendly { --travel: -74%; }
+.mini-browser--cashflow { --travel: -62%; }
 .mini-browser--foodcost { --travel: -72%; }
 .mini-browser--segreti { --travel: -72%; }
 .pc-icon { position: absolute; right: 5%; bottom: 1rem; width: 58px; height: 58px; border-radius: 15px; box-shadow: 0 14px 30px -8px rgba(0, 0, 0, .7); }
@@ -1382,6 +1383,8 @@ h1, h2, h3 { font-weight: 800; letter-spacing: -0.03em; }
 .status-pill::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--violet-light); }
 .status-pill--off { background: rgba(20, 27, 51, .92); border-color: #46518A; box-shadow: none; color: var(--mist-2); }
 .status-pill--off::before { background: #8A93B8; }
+.status-pill--beta { border-color: rgba(163, 230, 53, .55); }
+.status-pill--beta::before { background: #A3E635; }
 .pc-visual .status-pill { position: absolute; left: 1rem; top: 1rem; z-index: 3; }
 .product-hero .status-pill { margin-bottom: 1.1rem; }
 .product-card--off .pc-visual > :not(.status-pill) { opacity: .45; filter: grayscale(.6); }
@@ -1500,6 +1503,7 @@ h1, h2, h3 { font-weight: 800; letter-spacing: -0.03em; }
   .mini-browser--gestora .mini-page { animation-duration: 17s; animation-delay: 2.5s; }
   .mini-browser--bloom .mini-page { animation-duration: 19s; animation-delay: 4s; }
   .mini-browser--agendly .mini-page { animation-duration: 18s; animation-delay: 5.5s; }
+  .mini-browser--cashflow .mini-page { animation-duration: 16s; animation-delay: 6s; }
   .mini-browser--foodcost .mini-page { animation-duration: 16s; animation-delay: 3s; }
   .mini-browser--segreti .mini-page { animation-duration: 17s; animation-delay: 4.5s; }
   .mini-browser--mise .mini-page { animation-duration: 19s; animation-delay: 2s; }
