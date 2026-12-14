@@ -34,7 +34,7 @@ Gli screenshot `*-960.jpg` e `*-480.jpg` (Nexogo, Gestora e un lavoro cliente) s
 pagina li usava più dopo il passaggio alla vetrina con pagina intera.
 
 ## La Gastronomia (lavoro per un cliente, card larga in vetrina)
-`lagastronomia-desk-640.jpg` (633×3200): pagina iniziale di https://lagastronomia.framelabweb.it catturata l'8/12/2026
+`lagastronomia-desk-640.jpg` (633×3200): pagina iniziale del sito ordini di La Gastronomia (allora su lagastronomia.framelabweb.it, dal 14/12/2026 su https://ordini.lagastronomiafood.com) catturata l'8/12/2026
 con viewport 1280 px a densità 0,5, dall'inizio fino ai dolci. Banner cookie chiuso con "Ok"; header e barra categorie
 resi non fissi e pulsanti flottanti nascosti solo per la cattura. JPEG qualità 78.
 `lagastronomia-mobile.jpg` (585×1170): viewport 390×780 a densità 1,5, JPEG qualità 80.
